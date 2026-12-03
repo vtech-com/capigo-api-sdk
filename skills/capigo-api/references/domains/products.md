@@ -1,7 +1,8 @@
 # Product domain relationships
 
 Read this only when creating or changing products, variants, options, properties, catalog tags,
-or product references, or when finding the newest or recently changed products. Leaf help is authoritative for command flags; this document defines the product model
+or product references, when finding the newest or recently changed products, or when checking
+SKUs or barcodes. Leaf help is authoritative for command flags; this document defines the product model
 the agent must preserve.
 
 ## Create flow
@@ -136,6 +137,24 @@ is hundreds of calls. Narrow by time instead:
    Otherwise keep widening the window.
 5. Order the rows by `created_at`, newest first, and take the number asked for. For "recently
    changed", order by `updated_at` instead and skip the `created_at` filter.
+
+## Checking codes
+
+Two commands turn SKUs and barcodes into variants. Pick by how many codes and how exact:
+
+- `capigo variants lookup --tenant <code> --sku <sku> --barcode <code>` checks many codes in one
+  call. `--sku` and `--barcode` repeat, and `--sku-file` / `--barcode-file` read one code per line.
+  It takes at most 100 codes in total; split a larger set. It reads a search index that refreshes
+  about once a minute, so a variant created or deleted in the last minute may be missing or still
+  listed. Deleted and orphaned variants are never returned. Unmatched codes are in
+  `.data.not_found.skus[]` and `.data.not_found.barcodes[]`.
+- `capigo variants resolve --tenant <code> --code <code>` reads one code exactly, from the tables.
+  The code goes in `--code`; a positional code is a usage error. Exit 4 means no live variant has
+  it. Exit 4 with code `E9483` means a retired SKU: a deleted variant's SKU, which stays reserved,
+  so it is not free to reuse.
+
+Use `lookup` for a list, then `resolve` for a code whose answer must be exact: one just created,
+or one `lookup` did not find.
 
 ## Images
 

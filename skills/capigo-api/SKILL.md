@@ -231,7 +231,8 @@ domain reference after reading leaf help:
 
 For product creation, for any write to `properties` or a property definition, and for adding or
 removing a catalog tag, read `products.md` after the leaf help; read it too before finding the
-newest or recently changed products, which the list cannot sort. For task or subtask
+newest or recently changed products, which the list cannot sort, and before checking SKUs or
+barcodes, where `variants lookup` and `variants resolve` differ. For task or subtask
 creation, or for posting a comment, read `tasks.md` after the relevant leaf help; read `boards.md`
 as well only for board placement. For any `capigo wms` write, and for reporting a WMS read to the user, read `wms.md`: its
 verdicts, null costs, and statuses are easy to report wrongly. For any grant or revocation, read
