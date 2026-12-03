@@ -14,7 +14,7 @@ var memberPermissionsCmd = &cobra.Command{
 	Use:   "permissions",
 	Short: "Add or remove a member's tenant permission keys",
 	Long: `A member's tenant permission keys: the ones that hold across the whole tenant,
-such as catalog_admin, po:view or wms_admin.
+such as catalog:admin, catalog:view or wms:admin.
 
 add and remove change only the keys named and leave every other key as it is,
 in one atomic step, so two callers changing different keys both land. members
@@ -70,7 +70,7 @@ FLAGS
       {Repeat}
 
         capigo members permissions {change} 4d9a1c07-2b6e-4f83-a5d1-8c07e2f419bb \
-          --tenant acme --permission catalog_view --permission po:view
+          --tenant acme --permission catalog:view --permission wms:admin
 
 OUTPUT
   The member's stored state is at .data, with every key it now holds, sorted:
@@ -79,7 +79,7 @@ OUTPUT
                   "role": "member", "status": "active",
                   "display_name": "Tram Nguyen", "member_code": "EMP-001",
                   "job_title": "Picker", "department": null, "bio": null,
-                  "permissions": ["catalog_view", "po:view"], "positions": [] },
+                  "permissions": ["catalog:view", "wms:admin"], "positions": [] },
         "meta": { "tenant": "acme", "tenant_source": "flag",
                   "server_time": "2026-11-12T03:54:51Z" } }
 

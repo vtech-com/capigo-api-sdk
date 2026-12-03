@@ -46,7 +46,7 @@ func TestMembersUpdateSetsAndClearsLists(t *testing.T) {
 	resetMemberUpdate(t)
 	t.Cleanup(func() { resetMemberUpdate(t) })
 	_ = membersUpdateCmd.Flags().Set("tenant", "acme")
-	memberUpdatePermissions = []string{"wms_admin", "catalog_view"}
+	memberUpdatePermissions = []string{"wms:admin", "catalog:view"}
 	memberUpdateClearPositions = true
 	t.Cleanup(func() { memberUpdateClearPositions = false })
 

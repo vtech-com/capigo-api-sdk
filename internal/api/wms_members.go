@@ -7,7 +7,7 @@ import (
 
 // WarehouseMemberCreateRequest is the body of POST
 // /wms/warehouses/{code}/members. Scopes is never nil: the API requires the
-// array, and an empty one stores scope.view.
+// array, and an empty one stores wms:scope:view.
 type WarehouseMemberCreateRequest struct {
 	UserID string   `json:"user_id"`
 	Scopes []string `json:"scopes"`
