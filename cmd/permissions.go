@@ -63,14 +63,14 @@ OUTPUT
   transitively, and is [] when none:
 
       { "data": [
-          { "key": "wms_admin", "label": "WMS Admin",
+          { "key": "wms:admin", "label": "WMS Admin",
             "description": "Full administrative access to all warehouses in the workspace, bypassing per-warehouse scopes",
             "module": "wms", "scope_type": "tenant",
-            "implies": ["scope.admin", "scope.view", "scope.inbound", "…"] },
-          { "key": "scope.inbound", "label": "Inbound",
+            "implies": ["wms:scope:admin", "wms:scope:view", "wms:scope:inbound", "…"] },
+          { "key": "wms:scope:inbound", "label": "Inbound",
             "description": "Inbound receipts and their putaway plans. …",
             "module": "wms", "scope_type": "warehouse",
-            "implies": ["scope.view"] } ],
+            "implies": ["wms:scope:view"] } ],
         "meta": {} }
 
   Treat key as opaque: never build one from its parts. Exit 5 when --module

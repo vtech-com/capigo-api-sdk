@@ -17,11 +17,11 @@ the scopes (scope.*) they hold there.
 A membership is addressed by its own id, the .data[].id that members list
 prints, not by the member's user id; user_id sits beside it. Only add takes a
 user id, because the membership does not exist yet. Scopes hold in this
-warehouse only. A tenant key such as wms_admin already covers every warehouse
+warehouse only. A tenant key such as wms:admin already covers every warehouse
 and is changed with members permissions instead. capigo permissions list
 --scope-type warehouse prints the scopes and what each includes.
 
-Owners, holders of wms_admin and holders of scope.admin in the warehouse may
+Owners, holders of wms:admin and holders of wms:scope:admin in the warehouse may
 manage memberships.
 
 USAGE
@@ -33,14 +33,14 @@ const wmsMemberIDFlagHelp = `  <member-id>
       .data[].id. Not the user id. Positional, required.`
 
 const wmsScopeFlagHelp = `  --scope <scope>   (repeatable)
-      A warehouse scope, such as scope.inbound, from capigo permissions list
+      A warehouse scope, such as wms:scope:inbound, from capigo permissions list
       (scope_type warehouse). One unknown scope refuses the whole call with
       exit 5 and changes nothing. A scope another one already includes is
-      dropped when stored: scope.inbound already includes scope.view.`
+      dropped when stored: wms:scope:inbound already includes wms:scope:view.`
 
 const wmsMemberOutputSample = `      { "data": { "id": "6f0c2a9e-5b1d-4c7a-9e3f-2d8b7a1c4e55",
                   "user_id": "4d9a1c07-2b6e-4f83-a5d1-8c07e2f419bb",
-                  "scopes": ["scope.inbound", "scope.outbound"],
+                  "scopes": ["wms:scope:inbound", "wms:scope:outbound"],
                   "status": "active",
                   "created_at": "2026-11-12T03:54:51.120Z",
                   "updated_at": "2026-11-12T03:54:51.120Z" },
@@ -83,7 +83,7 @@ OUTPUT
       { "data": [
           { "id": "6f0c2a9e-5b1d-4c7a-9e3f-2d8b7a1c4e55",
             "user_id": "4d9a1c07-2b6e-4f83-a5d1-8c07e2f419bb",
-            "scopes": ["scope.inbound", "scope.outbound"],
+            "scopes": ["wms:scope:inbound", "wms:scope:outbound"],
             "status": "active",
             "created_at": "2026-11-12T03:54:51.120Z",
             "updated_at": "2026-11-12T03:54:51.120Z" } ],
@@ -92,7 +92,7 @@ OUTPUT
 
   scopes holds what was granted, not what it includes: read implies in
   capigo permissions list for that. Members who reach the warehouse through
-  a tenant key such as wms_admin, or as owner, are not listed.
+  a tenant key such as wms:admin, or as owner, are not listed.
 
 ` + wmsMemberAccessExits,
 	Args: cobra.NoArgs,
@@ -145,11 +145,11 @@ FLAGS
       The person must be an active member of the tenant.
 
 ` + wmsScopeFlagHelp + `
-      With no --scope the member gets scope.view.
+      With no --scope the member gets wms:scope:view.
 
         capigo wms warehouses members add --tenant acme --warehouse WH-HN \
           --user-id 4d9a1c07-2b6e-4f83-a5d1-8c07e2f419bb \
-          --scope scope.inbound --scope scope.outbound
+          --scope wms:scope:inbound --scope wms:scope:outbound
 
 OUTPUT
   The new membership is at .data. Keep .data.id: the other commands here take
@@ -234,7 +234,7 @@ FLAGS
       At least one is required. {Repeat}
 
         capigo wms warehouses members scopes {change} 6f0c2a9e-5b1d-4c7a-9e3f-2d8b7a1c4e55 \
-          --tenant acme --warehouse WH-HN --scope scope.outbound
+          --tenant acme --warehouse WH-HN --scope wms:scope:outbound
 
 OUTPUT
   The membership, with every scope it now holds, is at .data:
@@ -279,7 +279,7 @@ var (
 		"A scope already held is not an error: nothing\n      is written.")
 	wmsWarehouseMembersScopesRemoveCmd = newWMSMemberScopesCommand("remove", &wmsWarehouseMembersScopesRemove,
 		"Take scopes away while keeping the person in the warehouse. To take them\n  out of it, use wms warehouses members remove.",
-		"A scope not held is not an error. Removing the last\n      scope leaves scope.view.")
+		"A scope not held is not an error. Removing the last\n      scope leaves wms:scope:view.")
 )
 
 var wmsWarehouseMembersRemove wmsFlags

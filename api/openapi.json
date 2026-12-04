@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Capigo Public API",
-    "description": "Public API documentation for Capigo Developer Platform. Integrate your external tools with Capigo tasks, boards, and members. See `apps/platform/docs/api-v1-changelog.md` for version history. A key is pinned to one workspace, lists several workspaces, or reaches every workspace of its owner. A pinned key needs no `X-Tenant-Code`. A key that lists several workspaces, or reaches all of them, names the workspace per call in `X-Tenant-Code`: the workspace must be one the key reaches and its owner still belongs to, or the call is `403` `AUTH_TENANT_MISMATCH`. A key that lists its workspaces must send the header on every route except `GET /health` and `GET /tenants`, or the call is `400` `AUTH_TENANT_REQUIRED`.",
-    "version": "2.19.0",
+    "description": "Public API documentation for Capigo Developer Platform. Integrate your external tools with Capigo tasks, boards, and members. See `apps/platform/docs/api-v1-changelog.md` for version history. A key is pinned to one workspace, lists several workspaces, or reaches every workspace of its owner. A pinned key needs no `X-Tenant-Code`. Its owner must still belong to the workspace, or the call is `403` `AUTH_TENANT_MISMATCH`. A key that lists several workspaces, or reaches all of them, names the workspace per call in `X-Tenant-Code`: the workspace must be one the key reaches and its owner still belongs to, or the call is `403` `AUTH_TENANT_MISMATCH`. A key that lists its workspaces must send the header on every route except `GET /health` and `GET /tenants`, or the call is `400` `AUTH_TENANT_REQUIRED`.",
+    "version": "3.0.0",
     "contact": {
       "name": "Capigo Developer Support"
     }
@@ -55,22 +55,22 @@
             "items": {
               "type": "string",
               "enum": [
-                "scope.admin",
-                "scope.view",
-                "scope.inbound",
-                "scope.outbound",
-                "scope.transfer",
-                "scope.warehouse_transfer",
-                "scope.cycle",
-                "scope.adjustment_record",
-                "scope.adjustment_post",
-                "scope.location",
-                "scope.financial_view",
-                "scope.stock_view",
-                "scope.stock_alert_view"
+                "wms:scope:admin",
+                "wms:scope:view",
+                "wms:scope:inbound",
+                "wms:scope:outbound",
+                "wms:scope:transfer",
+                "wms:scope:warehouse_transfer",
+                "wms:scope:cycle",
+                "wms:scope:adjustment_record",
+                "wms:scope:adjustment_post",
+                "wms:scope:location",
+                "wms:scope:financial_view",
+                "wms:scope:stock_view",
+                "wms:scope:stock_alert_view"
               ]
             },
-            "description": "Explicit scopes from GET /permissions. Duplicates are ignored; implied scopes are omitted from stored grants. An empty resulting set becomes scope.view."
+            "description": "Explicit scopes from GET /permissions. Duplicates are ignored; implied scopes are omitted from stored grants. An empty resulting set becomes wms:scope:view."
           },
           "status": {
             "type": "string",
@@ -946,7 +946,7 @@
           "key": {
             "type": "string",
             "description": "The stored key. Opaque: never parse it.",
-            "example": "catalog_admin"
+            "example": "catalog:admin"
           },
           "label": {
             "type": "string",
@@ -959,7 +959,6 @@
             "type": "string",
             "enum": [
               "catalog",
-              "po",
               "wms"
             ]
           },
@@ -978,8 +977,8 @@
             },
             "description": "Every key this one includes, transitively; `[]` when none.",
             "example": [
-              "catalog_contributor",
-              "catalog_view"
+              "catalog:contributor",
+              "catalog:view"
             ]
           }
         }
@@ -1659,8 +1658,8 @@
           },
           "sku": {
             "type": "string",
-            "nullable": true,
-            "example": "SKU-001"
+            "example": "SKU-001",
+            "description": "Never empty: every variant holds a SKU, generated when none was given at creation."
           },
           "barcode": {
             "type": "string",
@@ -1788,7 +1787,10 @@
             },
             "description": "The variant's own assigned images (position ASC), falling back to the parent product's single default image when the variant has none of its own. `[]` when neither exists."
           }
-        }
+        },
+        "required": [
+          "sku"
+        ]
       },
       "PublicVariantProductRef": {
         "type": "object",
@@ -3052,11 +3054,11 @@
           "unit_cost": {
             "type": "number",
             "nullable": true,
-            "description": "null when no cost was recorded, or when unit_cost_denied is true (scope.financial_view required)."
+            "description": "null when no cost was recorded, or when unit_cost_denied is true (wms:scope:financial_view required)."
           },
           "unit_cost_denied": {
             "type": "boolean",
-            "description": "true when unit_cost is null because the caller lacks scope.financial_view, never because the receipt has no recorded cost."
+            "description": "true when unit_cost is null because the caller lacks wms:scope:financial_view, never because the receipt has no recorded cost."
           },
           "variance_notes": {
             "type": "string",
@@ -3127,11 +3129,11 @@
           "total_value": {
             "type": "number",
             "nullable": true,
-            "description": "null when total_value_denied is true (scope.financial_view required), or when the value could not be determined. Never 0 for a denied caller."
+            "description": "null when total_value_denied is true (wms:scope:financial_view required), or when the value could not be determined. Never 0 for a denied caller."
           },
           "total_value_denied": {
             "type": "boolean",
-            "description": "true when total_value is null because the caller lacks scope.financial_view."
+            "description": "true when total_value is null because the caller lacks wms:scope:financial_view."
           },
           "verified_at": {
             "type": "string",
@@ -3264,11 +3266,11 @@
           "total_value": {
             "type": "number",
             "nullable": true,
-            "description": "null when total_value_denied is true (scope.financial_view required), or when the value could not be determined. Never 0 for a denied caller."
+            "description": "null when total_value_denied is true (wms:scope:financial_view required), or when the value could not be determined. Never 0 for a denied caller."
           },
           "total_value_denied": {
             "type": "boolean",
-            "description": "true when total_value is null because the caller lacks scope.financial_view."
+            "description": "true when total_value is null because the caller lacks wms:scope:financial_view."
           },
           "verified_at": {
             "type": "string",
@@ -3411,11 +3413,11 @@
           "unit_cost": {
             "type": "number",
             "nullable": true,
-            "description": "Cost of goods shipped per unit for this line, gated on `scope.financial_view` at the shipment's warehouse. Measured by `cost_method` (FIFO by default) from the stock-ledger entries recorded for this line when the shipment posted. null when unit_cost_denied is true, when the shipment has not posted, when the line shipped nothing, or for shipments posted before the release that added these fields (their ledger entries name no line). Write endpoints (create, update, actions) always return null here, with unit_cost_denied false: they never return a posted shipment."
+            "description": "Cost of goods shipped per unit for this line, gated on `wms:scope:financial_view` at the shipment's warehouse. Measured by `cost_method` (FIFO by default) from the stock-ledger entries recorded for this line when the shipment posted. null when unit_cost_denied is true, when the shipment has not posted, when the line shipped nothing, or for shipments posted before the release that added these fields (their ledger entries name no line). Write endpoints (create, update, actions) always return null here, with unit_cost_denied false: they never return a posted shipment."
           },
           "unit_cost_denied": {
             "type": "boolean",
-            "description": "true when unit_cost is null because the caller lacks scope.financial_view, never because the shipment has no recorded cost."
+            "description": "true when unit_cost is null because the caller lacks wms:scope:financial_view, never because the shipment has no recorded cost."
           }
         }
       },
@@ -3643,11 +3645,11 @@
           "total_value": {
             "type": "number",
             "nullable": true,
-            "description": "Cost of goods shipped for the whole shipment: the sum of the line values (shipped quantity x cost, each rounded to 6 decimal places), gated on `scope.financial_view` at the shipment's warehouse and measured by `cost_method`. A posted line that shipped nothing has unit_cost null but counts as 0 here. null when total_value_denied is true, or when a line's value is unknown (not posted, or posted before the release that added these fields). Never 0 for a denied caller. Write endpoints (create, update, actions) always return null here, with total_value_denied false."
+            "description": "Cost of goods shipped for the whole shipment: the sum of the line values (shipped quantity x cost, each rounded to 6 decimal places), gated on `wms:scope:financial_view` at the shipment's warehouse and measured by `cost_method`. A posted line that shipped nothing has unit_cost null but counts as 0 here. null when total_value_denied is true, or when a line's value is unknown (not posted, or posted before the release that added these fields). Never 0 for a denied caller. Write endpoints (create, update, actions) always return null here, with total_value_denied false."
           },
           "total_value_denied": {
             "type": "boolean",
-            "description": "true when total_value is null because the caller lacks scope.financial_view."
+            "description": "true when total_value is null because the caller lacks wms:scope:financial_view."
           },
           "exported_at": {
             "type": "string",
@@ -5142,7 +5144,7 @@
         "tags": [
           "WMS"
         ],
-        "description": "A key acts as its active tenant member. Owner, tenant wms_admin and warehouse scope.admin manage memberships. Invisible warehouses answer 404. Admins read the visible roster; other members read only their own active membership. Uses page and limit pagination.",
+        "description": "A key acts as its active tenant member. Owner, tenant wms:admin and warehouse wms:scope:admin manage memberships. Invisible warehouses answer 404. Admins read the visible roster; other members read only their own active membership. Uses page and limit pagination.",
         "parameters": [
           {
             "name": "code",
@@ -5333,7 +5335,7 @@
         "tags": [
           "WMS"
         ],
-        "description": "A key acts as its active tenant member. Owner, tenant wms_admin and warehouse scope.admin manage memberships. Invisible warehouses answer 404. Body: {user_id, scopes}. The user must be an active member of this tenant. An existing active assignment answers 409. A deleted assignment is restored with the same membership id and the requested normalized scopes.",
+        "description": "A key acts as its active tenant member. Owner, tenant wms:admin and warehouse wms:scope:admin manage memberships. Invisible warehouses answer 404. Body: {user_id, scopes}. The user must be an active member of this tenant. An existing active assignment answers 409. A deleted assignment is restored with the same membership id and the requested normalized scopes.",
         "parameters": [
           {
             "name": "code",
@@ -5453,8 +5455,8 @@
               }
             }
           },
-          "409": {
-            "description": "CONFLICT: an active membership already exists; its id and scopes remain unchanged.",
+          "500": {
+            "description": "INTERNAL_ERROR: failed membership lookup, permission RPC or database write; a database failure is not a duplicate or permission denial.",
             "headers": {
               "X-Server-Time": {
                 "schema": {
@@ -5471,8 +5473,8 @@
               }
             }
           },
-          "500": {
-            "description": "INTERNAL_ERROR: failed membership lookup, permission RPC or database write; a database failure is not a duplicate or permission denial.",
+          "409": {
+            "description": "CONFLICT: an active membership already exists; its id and scopes remain unchanged.",
             "headers": {
               "X-Server-Time": {
                 "schema": {
@@ -5512,22 +5514,22 @@
                     "items": {
                       "type": "string",
                       "enum": [
-                        "scope.admin",
-                        "scope.view",
-                        "scope.inbound",
-                        "scope.outbound",
-                        "scope.transfer",
-                        "scope.warehouse_transfer",
-                        "scope.cycle",
-                        "scope.adjustment_record",
-                        "scope.adjustment_post",
-                        "scope.location",
-                        "scope.financial_view",
-                        "scope.stock_view",
-                        "scope.stock_alert_view"
+                        "wms:scope:admin",
+                        "wms:scope:view",
+                        "wms:scope:inbound",
+                        "wms:scope:outbound",
+                        "wms:scope:transfer",
+                        "wms:scope:warehouse_transfer",
+                        "wms:scope:cycle",
+                        "wms:scope:adjustment_record",
+                        "wms:scope:adjustment_post",
+                        "wms:scope:location",
+                        "wms:scope:financial_view",
+                        "wms:scope:stock_view",
+                        "wms:scope:stock_alert_view"
                       ]
                     },
-                    "description": "Explicit scopes from GET /permissions. Duplicates are ignored; implied scopes are omitted from stored grants. An empty resulting set becomes scope.view."
+                    "description": "Explicit scopes from GET /permissions. Duplicates are ignored; implied scopes are omitted from stored grants. An empty resulting set becomes wms:scope:view."
                   }
                 }
               }
@@ -5542,7 +5544,7 @@
         "tags": [
           "WMS"
         ],
-        "description": "A key acts as its active tenant member. Owner, tenant wms_admin and warehouse scope.admin manage memberships. Invisible warehouses answer 404. Soft-deletes the membership. Deleting your own membership is forbidden (403). Re-adding restores the same id. An already-removed membership answers 404 without a second audit event.",
+        "description": "A key acts as its active tenant member. Owner, tenant wms:admin and warehouse wms:scope:admin manage memberships. Invisible warehouses answer 404. Soft-deletes the membership. Deleting your own membership is forbidden (403). Re-adding restores the same id. An already-removed membership answers 404 without a second audit event.",
         "parameters": [
           {
             "name": "code",
@@ -5708,7 +5710,7 @@
         "tags": [
           "WMS"
         ],
-        "description": "A key acts as its active tenant member. Owner, tenant wms_admin and warehouse scope.admin manage memberships. Invisible warehouses answer 404. Body: {scopes}. Atomically adds scopes to the current stored grants, preserving concurrent unrelated changes. Unknown scopes reject the entire request with 400. Implied scopes are normalized away; a repeat succeeds without a write or event. A real change emits one audit event.",
+        "description": "A key acts as its active tenant member. Owner, tenant wms:admin and warehouse wms:scope:admin manage memberships. Invisible warehouses answer 404. Body: {scopes}. Atomically adds scopes to the current stored grants, preserving concurrent unrelated changes. Unknown scopes reject the entire request with 400. Implied scopes are normalized away; a repeat succeeds without a write or event. A real change emits one audit event.",
         "parameters": [
           {
             "name": "code",
@@ -5874,22 +5876,22 @@
                     "items": {
                       "type": "string",
                       "enum": [
-                        "scope.admin",
-                        "scope.view",
-                        "scope.inbound",
-                        "scope.outbound",
-                        "scope.transfer",
-                        "scope.warehouse_transfer",
-                        "scope.cycle",
-                        "scope.adjustment_record",
-                        "scope.adjustment_post",
-                        "scope.location",
-                        "scope.financial_view",
-                        "scope.stock_view",
-                        "scope.stock_alert_view"
+                        "wms:scope:admin",
+                        "wms:scope:view",
+                        "wms:scope:inbound",
+                        "wms:scope:outbound",
+                        "wms:scope:transfer",
+                        "wms:scope:warehouse_transfer",
+                        "wms:scope:cycle",
+                        "wms:scope:adjustment_record",
+                        "wms:scope:adjustment_post",
+                        "wms:scope:location",
+                        "wms:scope:financial_view",
+                        "wms:scope:stock_view",
+                        "wms:scope:stock_alert_view"
                       ]
                     },
-                    "description": "Explicit scopes from GET /permissions. Duplicates are ignored; implied scopes are omitted from stored grants. An empty resulting set becomes scope.view."
+                    "description": "Explicit scopes from GET /permissions. Duplicates are ignored; implied scopes are omitted from stored grants. An empty resulting set becomes wms:scope:view."
                   }
                 }
               }
@@ -5904,7 +5906,7 @@
         "tags": [
           "WMS"
         ],
-        "description": "A key acts as its active tenant member. Owner, tenant wms_admin and warehouse scope.admin manage memberships. Invisible warehouses answer 404. Body: {scopes}. Atomically removes scopes from the current stored grants, preserving concurrent unrelated changes. Unknown scopes reject the entire request with 400. Removing the final scope retains scope.view. A repeat succeeds without a write or event. A real change emits one audit event.",
+        "description": "A key acts as its active tenant member. Owner, tenant wms:admin and warehouse wms:scope:admin manage memberships. Invisible warehouses answer 404. Body: {scopes}. Atomically removes scopes from the current stored grants, preserving concurrent unrelated changes. Unknown scopes reject the entire request with 400. Removing the final scope retains wms:scope:view. A repeat succeeds without a write or event. A real change emits one audit event.",
         "parameters": [
           {
             "name": "code",
@@ -6070,22 +6072,22 @@
                     "items": {
                       "type": "string",
                       "enum": [
-                        "scope.admin",
-                        "scope.view",
-                        "scope.inbound",
-                        "scope.outbound",
-                        "scope.transfer",
-                        "scope.warehouse_transfer",
-                        "scope.cycle",
-                        "scope.adjustment_record",
-                        "scope.adjustment_post",
-                        "scope.location",
-                        "scope.financial_view",
-                        "scope.stock_view",
-                        "scope.stock_alert_view"
+                        "wms:scope:admin",
+                        "wms:scope:view",
+                        "wms:scope:inbound",
+                        "wms:scope:outbound",
+                        "wms:scope:transfer",
+                        "wms:scope:warehouse_transfer",
+                        "wms:scope:cycle",
+                        "wms:scope:adjustment_record",
+                        "wms:scope:adjustment_post",
+                        "wms:scope:location",
+                        "wms:scope:financial_view",
+                        "wms:scope:stock_view",
+                        "wms:scope:stock_alert_view"
                       ]
                     },
-                    "description": "Explicit scopes from GET /permissions. Duplicates are ignored; implied scopes are omitted from stored grants. An empty resulting set becomes scope.view."
+                    "description": "Explicit scopes from GET /permissions. Duplicates are ignored; implied scopes are omitted from stored grants. An empty resulting set becomes wms:scope:view."
                   }
                 }
               }
@@ -6097,7 +6099,7 @@
     "/wms/print-agent/session": {
       "post": {
         "summary": "Open a Print Agent Session",
-        "description": "Exchanges the warehouse printer account's key for a short-lived token that joins the warehouse's private print topic. The topic admits the token only with `scope.outbound` at that warehouse. The token names the account and no tenant, so only the warehouse's dedicated printer account receives it: register the printer first. Authorization gate: `scope.outbound` and the dedicated printer account.",
+        "description": "Exchanges the warehouse printer account's key for a short-lived token that joins the warehouse's private print topic. The topic admits the token only with `wms:scope:outbound` at that warehouse. The token names the account and no tenant, so only the warehouse's dedicated printer account receives it: register the printer first. Authorization gate: `wms:scope:outbound` and the dedicated printer account.",
         "tags": [
           "WMS"
         ],
@@ -6156,7 +6158,7 @@
             "description": "Missing or invalid API key"
           },
           "403": {
-            "description": "Tenant access denied, no `scope.outbound` at the warehouse, or E9749: the caller is not the warehouse's dedicated printer account. The token is issued only to the account that registered the warehouse's live printer, when it is not the tenant owner, holds no tenant permission, holds only `scope.outbound` and only at this warehouse, and is an active member of no other tenant."
+            "description": "Tenant access denied, no `wms:scope:outbound` at the warehouse, or E9749: the caller is not the warehouse's dedicated printer account. The token is issued only to the account that registered the warehouse's live printer, when it is not the tenant owner, holds no tenant permission, holds only `wms:scope:outbound` and only at this warehouse, and is an active member of no other tenant."
           },
           "404": {
             "description": "Warehouse not found"
@@ -6167,7 +6169,7 @@
     "/wms/print-agent/printer": {
       "put": {
         "summary": "Register the Warehouse's Printer",
-        "description": "Records the caller's printer as the warehouse's only printer, with the paper size picked when the agent was installed, replacing any printer registered before. Worksheet jobs are rendered in this paper size. Only an account holding nothing beyond the print app's needs registers; any other is refused and the printer registered before stays. Authorization gate: `scope.outbound` and a dedicated printer account.",
+        "description": "Records the caller's printer as the warehouse's only printer, with the paper size picked when the agent was installed, replacing any printer registered before. Worksheet jobs are rendered in this paper size. Only an account holding nothing beyond the print app's needs registers; any other is refused and the printer registered before stays. Authorization gate: `wms:scope:outbound` and a dedicated printer account.",
         "tags": [
           "WMS"
         ],
@@ -6258,7 +6260,7 @@
             "description": "Missing or invalid API key"
           },
           "403": {
-            "description": "Tenant access denied, no `scope.outbound` at the warehouse, or E9749: the caller is the tenant owner, holds a tenant permission, holds another scope or a membership of another warehouse, or is an active member of another tenant. The printer registered before is left as it was."
+            "description": "Tenant access denied, no `wms:scope:outbound` at the warehouse, or E9749: the caller is the tenant owner, holds a tenant permission, holds another scope or a membership of another warehouse, or is an active member of another tenant. The printer registered before is left as it was."
           },
           "404": {
             "description": "Warehouse not found"
@@ -6269,7 +6271,7 @@
     "/wms/print-jobs": {
       "get": {
         "summary": "List Open Print Jobs",
-        "description": "The warehouse's print jobs not finished yet: `pending`, `received` and `printing`, oldest first. Not paged. The print agent reads them after each reconnect, to resume or report them. Authorization gate: `scope.outbound`.",
+        "description": "The warehouse's print jobs not finished yet: `pending`, `received` and `printing`, oldest first. Not paged. The print agent reads them after each reconnect, to resume or report them. Authorization gate: `wms:scope:outbound`.",
         "tags": [
           "WMS"
         ],
@@ -6331,7 +6333,7 @@
             "description": "Missing or invalid API key"
           },
           "403": {
-            "description": "Tenant access denied, or no `scope.outbound` at the warehouse"
+            "description": "Tenant access denied, or no `wms:scope:outbound` at the warehouse"
           },
           "404": {
             "description": "Warehouse not found"
@@ -6342,7 +6344,7 @@
     "/wms/print-jobs/{id}": {
       "get": {
         "summary": "Get a Print Job to Print",
-        "description": "The job with a link to its PDF, returned as JSON, never a redirect. A label job gets a fresh link from the order system's partner, asked at this moment; a worksheet job gets a link to the PDF Capigo renders on the server in the job's paper size. Fetching does not move the job; report `received` with the stage route. A job whose shipment was cancelled, whose packing completion was cancelled, or (a label job) whose shipment no longer offers a label print, is withdrawn: it moves to `failed` with the reason and the answer is 409 `E9640`, as for a job already in a final stage. Authorization gate: `scope.outbound`.",
+        "description": "The job with a link to its PDF, returned as JSON, never a redirect. A label job gets a fresh link from the order system's partner, asked at this moment; a worksheet job gets a link to the PDF Capigo renders on the server in the job's paper size. Fetching does not move the job; report `received` with the stage route. A job whose shipment was cancelled, whose packing completion was cancelled, or (a label job) whose shipment no longer offers a label print, is withdrawn: it moves to `failed` with the reason and the answer is 409 `E9640`, as for a job already in a final stage. Authorization gate: `wms:scope:outbound`.",
         "tags": [
           "WMS"
         ],
@@ -6411,7 +6413,7 @@
             "description": "Missing or invalid API key"
           },
           "403": {
-            "description": "Tenant access denied, or no `scope.outbound` at the warehouse"
+            "description": "Tenant access denied, or no `wms:scope:outbound` at the warehouse"
           },
           "404": {
             "description": "Warehouse or print job not found, another warehouse's or tenant's job included"
@@ -6451,7 +6453,7 @@
     "/wms/print-jobs/{id}/stage": {
       "post": {
         "summary": "Report a Print Job's Stage",
-        "description": "Moves the job to the reported stage, in the order `pending` → `received` → `printing` → `printed` or `failed`, with `uncertain` from `received` or `printing` and `failed` from `pending` or `received` for a job the agent could not print. `pending` cannot be reported. Reporting the stage the job already has keeps its stage and time, so a retried report is safe; a different `reason` replaces the job's reason, except in a final stage. A move outside the order, including any move from a final stage, is 409 `E9630`. `reason` replaces the job's reason; a move without one clears it. Authorization gate: `scope.outbound`.",
+        "description": "Moves the job to the reported stage, in the order `pending` → `received` → `printing` → `printed` or `failed`, with `uncertain` from `received` or `printing` and `failed` from `pending` or `received` for a job the agent could not print. `pending` cannot be reported. Reporting the stage the job already has keeps its stage and time, so a retried report is safe; a different `reason` replaces the job's reason, except in a final stage. A move outside the order, including any move from a final stage, is 409 `E9630`. `reason` replaces the job's reason; a move without one clears it. Authorization gate: `wms:scope:outbound`.",
         "tags": [
           "WMS"
         ],
@@ -6551,7 +6553,7 @@
             "description": "Missing or invalid API key"
           },
           "403": {
-            "description": "Tenant access denied, or no `scope.outbound` at the warehouse"
+            "description": "Tenant access denied, or no `wms:scope:outbound` at the warehouse"
           },
           "404": {
             "description": "Warehouse or print job not found"
@@ -6711,7 +6713,7 @@
         "tags": [
           "Permissions"
         ],
-        "description": "Every permission key the API accepts, as a static list. `scope_type` `tenant` is a key held in a tenant member's permission set; `warehouse` is a warehouse scope. Every entry carries `implies`, every key it includes, transitively (`[]` when none): `wms_admin` includes every warehouse scope, `po:admin` every other `po:` key, `catalog_admin` includes `catalog_contributor` and `catalog_view`, a purchasing write key (`po:create`, `po:supplier:edit`, `po:payment:delete`, `po:claim:create` and the like) includes the `view` key of its own area, and a warehouse scope follows the scope hierarchy, so a holder of `scope.inbound` needs no separate `scope.view`. Treat `key` as opaque and never parse it. The route takes no query parameters. Any key may call it and every caller gets the same list. Needs no `X-Tenant-Code`. The list is static: the response is cacheable for an hour and carries an `ETag`; send it back in `If-None-Match` to get `304`. Read it instead of hard-coding keys: a key added later appears here.",
+        "description": "Every permission key the API accepts, as a static list. `scope_type` `tenant` is a key held in a tenant member's permission set; `warehouse` is a warehouse scope. Every entry carries `implies`, every key it includes, transitively (`[]` when none): `wms:admin` includes every warehouse scope, `catalog:admin` includes `catalog:contributor` and `catalog:view`, and a warehouse scope follows the scope hierarchy, so a holder of `wms:scope:inbound` needs no separate `wms:scope:view`. Treat `key` as opaque and never parse it. The route takes no query parameters. Any key may call it and every caller gets the same list. Needs no `X-Tenant-Code`. The list is static: the response is cacheable for an hour and carries an `ETag`; send it back in `If-None-Match` to get `304`. Read it instead of hard-coding keys: a key added later appears here.",
         "security": [
           {
             "bearerAuth": []
@@ -10289,8 +10291,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Replay: the same Idempotency-Key was applied with the same file — the attachment stored by the earlier attempt, and nothing written.",
+          "201": {
+            "description": "The file is stored and recorded on the task.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10304,8 +10306,8 @@
               }
             }
           },
-          "201": {
-            "description": "The file is stored and recorded on the task.",
+          "200": {
+            "description": "Replay: the same Idempotency-Key was applied with the same file — the attachment stored by the earlier attempt, and nothing written.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10670,16 +10672,6 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Replay: the same Idempotency-Key was applied with the same comment — the comment the earlier attempt wrote, and nothing stored a second time. Multipart bodies only.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicTaskCommentResponse"
-                }
-              }
-            }
-          },
           "201": {
             "description": "Comment created",
             "headers": {
@@ -10690,6 +10682,16 @@
                 }
               }
             },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTaskCommentResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Replay: the same Idempotency-Key was applied with the same comment — the comment the earlier attempt wrote, and nothing stored a second time. Multipart bodies only.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11892,7 +11894,7 @@
             "description": "Missing or invalid API key (`E0004` when the token cannot be used)"
           },
           "403": {
-            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` from the proxy for a key that reaches several workspaces), or lacks the owner or catalog admin right (`E0102`)"
+            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` when the proxy refuses the key first), or lacks the owner or catalog admin right (`E0102`)"
           },
           "404": {
             "description": "Brand not found: unknown, malformed id, already deleted, or another tenant's. Error code `E9401`"
@@ -12474,7 +12476,7 @@
             "description": "Missing or invalid API key (`E0004` when the token cannot be used)"
           },
           "403": {
-            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` from the proxy for a key that reaches several workspaces), or lacks the owner or catalog admin right (`E0102`)"
+            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` when the proxy refuses the key first), or lacks the owner or catalog admin right (`E0102`)"
           },
           "404": {
             "description": "Category not found: unknown, malformed id, already deleted, or another tenant's. Error code `E9405`"
@@ -13053,7 +13055,7 @@
             "description": "Missing or invalid API key (`E0004` when the token cannot be used)"
           },
           "403": {
-            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` from the proxy for a key that reaches several workspaces), or lacks the owner or catalog admin right (`E0102`)"
+            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` when the proxy refuses the key first), or lacks the owner or catalog admin right (`E0102`)"
           },
           "404": {
             "description": "Product type not found: unknown, malformed id, already deleted, or another tenant's. Error code `E9409`"
@@ -13996,8 +13998,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Nothing new was stored: an identical file, a content replace, or a replay of the same Idempotency-Key.",
+          "201": {
+            "description": "The item was created.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14019,8 +14021,8 @@
               }
             }
           },
-          "201": {
-            "description": "The item was created.",
+          "200": {
+            "description": "Nothing new was stored: an identical file, a content replace, or a replay of the same Idempotency-Key.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14600,7 +14602,7 @@
                     "sku": {
                       "type": "string",
                       "nullable": true,
-                      "description": "Can change only while the product has never been published; otherwise E9471."
+                      "description": "Can change only while the product has never been published; otherwise E9471. On an existing item, `null` or a blank string is refused as `400` `VALIDATION_ERROR` (`sku is required`) and nothing in the request is applied; leave `sku` out to keep the stored one. On a new item (no `variant_id`), `null` or a blank string means: generate the next SKU of the tenant series."
                     },
                     "barcode": {
                       "type": "string",
@@ -14673,7 +14675,7 @@
             }
           },
           "400": {
-            "description": "Validation error or invalid variants payload. `E9474`: an existing item (`variant_id`) carries `tags`; nothing in the request is applied. `E9473`: a new item's tag name breaks the tag name rule.",
+            "description": "Validation error or invalid variants payload. `VALIDATION_ERROR` with message `sku is required`: an existing item (`variant_id`) carries a null or blank `sku`; nothing in the request is applied. `E9474`: an existing item (`variant_id`) carries `tags`; nothing in the request is applied. `E9473`: a new item's tag name breaks the tag name rule.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15393,7 +15395,7 @@
             "description": "Missing or invalid API key (`E0004` when the token cannot be used)"
           },
           "403": {
-            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` from the proxy for a key that reaches several workspaces), or lacks the owner or catalog admin right (`E0102`)"
+            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` when the proxy refuses the key first), or lacks the owner or catalog admin right (`E0102`)"
           },
           "404": {
             "description": "Unit not found: unknown, malformed id, already deleted, or another tenant's. Error code `E9413`"
@@ -15463,7 +15465,7 @@
             "description": "Missing or invalid API key (`E0004` when the token cannot be used)"
           },
           "403": {
-            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` from the proxy for a key that reaches several workspaces)"
+            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` when the proxy refuses the key first)"
           }
         }
       },
@@ -15546,7 +15548,7 @@
             "description": "Missing or invalid API key (`E0004` when the token cannot be used)"
           },
           "403": {
-            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` from the proxy for a key that reaches several workspaces), or lacks the owner or catalog admin right (`E0102`)"
+            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` when the proxy refuses the key first), or lacks the owner or catalog admin right (`E0102`)"
           },
           "409": {
             "description": "The key was used by a live or a deleted definition of the tenant (`E9490`)"
@@ -15614,7 +15616,7 @@
             "description": "Missing or invalid API key (`E0004` when the token cannot be used)"
           },
           "403": {
-            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` from the proxy for a key that reaches several workspaces)"
+            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` when the proxy refuses the key first)"
           },
           "404": {
             "description": "Definition not found: unknown, malformed id, deleted, or another tenant's (`E9488`)"
@@ -15709,7 +15711,7 @@
             "description": "Missing or invalid API key (`E0004` when the token cannot be used)"
           },
           "403": {
-            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` from the proxy for a key that reaches several workspaces), or lacks the owner or catalog admin right (`E0102`)"
+            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` when the proxy refuses the key first), or lacks the owner or catalog admin right (`E0102`)"
           },
           "404": {
             "description": "Definition not found: unknown, malformed id, deleted, or another tenant's (`E9488`)"
@@ -15804,7 +15806,7 @@
             "description": "Missing or invalid API key (`E0004` when the token cannot be used)"
           },
           "403": {
-            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` from the proxy for a key that reaches several workspaces), or lacks the owner or catalog admin right (`E0102`)"
+            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` when the proxy refuses the key first), or lacks the owner or catalog admin right (`E0102`)"
           },
           "404": {
             "description": "Definition not found: unknown, malformed id, deleted, or another tenant's (`E9488`)"
@@ -15882,7 +15884,7 @@
             "description": "Missing or invalid API key (`E0004` when the token cannot be used)"
           },
           "403": {
-            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` from the proxy for a key that reaches several workspaces), or lacks the owner or catalog admin right (`E0102`)"
+            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` when the proxy refuses the key first), or lacks the owner or catalog admin right (`E0102`)"
           },
           "404": {
             "description": "Definition not found: unknown, malformed id, deleted, or another tenant's (`E9488`)"
@@ -16460,7 +16462,7 @@
             "description": "Missing or invalid API key (`E0004` when the token cannot be used)"
           },
           "403": {
-            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` from the proxy for a key that reaches several workspaces), or lacks the owner or catalog admin right (`E0102`)"
+            "description": "The key's member is not in the tenant (`E2002`; `AUTH_TENANT_MISMATCH` when the proxy refuses the key first), or lacks the owner or catalog admin right (`E0102`)"
           },
           "404": {
             "description": "Definition not found: unknown, malformed id, deleted, or another tenant's (`E9488`)"
@@ -16596,7 +16598,7 @@
                           },
                           "sku": {
                             "type": "string",
-                            "nullable": true
+                            "description": "Never empty: every variant holds a SKU."
                           },
                           "name": {
                             "type": "string"
@@ -16639,7 +16641,10 @@
                             },
                             "description": "The variant's own assigned images (position ASC), falling back to the parent product's single default image when the variant has none of its own. `[]` when neither exists."
                           }
-                        }
+                        },
+                        "required": [
+                          "sku"
+                        ]
                       }
                     },
                     "meta": {
@@ -17107,7 +17112,7 @@
       },
       "post": {
         "summary": "Create Inbound Receipt",
-        "description": "Create an inbound receipt draft for the acting warehouse. Tenant context is proxy-injected (x-api-tenant-code); warehouse scope is client-supplied via ?warehouse_code= or X-Warehouse-Code. Authorization gate: `scope.inbound`. Create is atomic (header + lines in one transaction). Each line's `unit_cost` feeds the weighted-average cost when the receipt is VERIFIED (see WmsInboundReceiptLineInput). The API submits and cancels a receipt; receiving and verifying happen in the WMS screen.",
+        "description": "Create an inbound receipt draft for the acting warehouse. Tenant context is proxy-injected (x-api-tenant-code); warehouse scope is client-supplied via ?warehouse_code= or X-Warehouse-Code. Authorization gate: `wms:scope:inbound`. Create is atomic (header + lines in one transaction). Each line's `unit_cost` feeds the weighted-average cost when the receipt is VERIFIED (see WmsInboundReceiptLineInput). The API submits and cancels a receipt; receiving and verifying happen in the WMS screen.",
         "tags": [
           "WMS"
         ],
@@ -17327,7 +17332,7 @@
       },
       "patch": {
         "summary": "Update Inbound Receipt",
-        "description": "JSON Merge Patch (RFC 7386) update of an editable inbound receipt. Requires an `If-Match` header carrying the current `updated_at` (concurrency token). Only editable header fields and an optional `lines` list are accepted (a full replacement while DRAFT/PLANNED, a merge by line `id` while RECEIVING; see UpdateInboundReceiptRequest); `status` and other internal fields are rejected (400). Authorization gate: `scope.inbound`; once the receipt is PLANNED or RECEIVING a request that writes a `unit_cost` value also needs `scope.financial_view` (403 otherwise). A line without cost is accepted at every status. A line that names by `product_variant_id` a variant the receipt already holds is kept even if that variant was deleted, on at most as many lines as the receipt holds it on; any other deleted or unknown variant is refused.",
+        "description": "JSON Merge Patch (RFC 7386) update of an editable inbound receipt. Requires an `If-Match` header carrying the current `updated_at` (concurrency token). Only editable header fields and an optional `lines` list are accepted (a full replacement while DRAFT/PLANNED, a merge by line `id` while RECEIVING; see UpdateInboundReceiptRequest); `status` and other internal fields are rejected (400). Authorization gate: `wms:scope:inbound`; once the receipt is PLANNED or RECEIVING a request that writes a `unit_cost` value also needs `wms:scope:financial_view` (403 otherwise). A line without cost is accepted at every status. A line that names by `product_variant_id` a variant the receipt already holds is kept even if that variant was deleted, on at most as many lines as the receipt holds it on; any other deleted or unknown variant is refused.",
         "tags": [
           "WMS"
         ],
@@ -17578,7 +17583,7 @@
       },
       "post": {
         "summary": "Create Internal Transfer",
-        "description": "Create a internal transfer draft for the acting warehouse. Tenant context is proxy-injected (x-api-tenant-code); warehouse scope is client-supplied via ?warehouse_code= or X-Warehouse-Code. Authorization gate: `scope.transfer`. Create is atomic (header + lines in one transaction).",
+        "description": "Create a internal transfer draft for the acting warehouse. Tenant context is proxy-injected (x-api-tenant-code); warehouse scope is client-supplied via ?warehouse_code= or X-Warehouse-Code. Authorization gate: `wms:scope:transfer`. Create is atomic (header + lines in one transaction).",
         "tags": [
           "WMS"
         ],
@@ -17784,7 +17789,7 @@
       },
       "patch": {
         "summary": "Update Internal Transfer",
-        "description": "JSON Merge Patch (RFC 7386) update of an editable internal transfer. Requires an `If-Match` header carrying the current `updated_at` (concurrency token). Only editable header fields and an optional full `lines` replacement are accepted; `status` and other internal fields are rejected (400). Authorization gate: `scope.transfer`. A line that names by `product_variant_id` a variant the transfer already holds is kept even if that variant was deleted, on at most as many lines as the transfer holds it on; any other deleted or unknown variant is refused.",
+        "description": "JSON Merge Patch (RFC 7386) update of an editable internal transfer. Requires an `If-Match` header carrying the current `updated_at` (concurrency token). Only editable header fields and an optional full `lines` replacement are accepted; `status` and other internal fields are rejected (400). Authorization gate: `wms:scope:transfer`. A line that names by `product_variant_id` a variant the transfer already holds is kept even if that variant was deleted, on at most as many lines as the transfer holds it on; any other deleted or unknown variant is refused.",
         "tags": [
           "WMS"
         ],
@@ -17888,7 +17893,7 @@
     "/wms/internal-transfers/{code}/actions/{action}": {
       "post": {
         "summary": "Internal Transfer Lifecycle Action",
-        "description": "Apply a lifecycle action to an internal transfer: `cancel` (body `{\"reason\": string, non-empty, at most 255 characters}`) — DRAFT|MOVING → CANCELLED, under the same rules as the GUI. There is no `submit` action for this document type (no approval workflow; the only other transition, posting to MOVED, is not exposed on the wire) and every other action name returns 404. No `If-Match` header is used — cancel has no optimistic-concurrency input. Authorization gate: `scope.transfer`.",
+        "description": "Apply a lifecycle action to an internal transfer: `cancel` (body `{\"reason\": string, non-empty, at most 255 characters}`) — DRAFT|MOVING → CANCELLED, under the same rules as the GUI. There is no `submit` action for this document type (no approval workflow; the only other transition, posting to MOVED, is not exposed on the wire) and every other action name returns 404. No `If-Match` header is used — cancel has no optimistic-concurrency input. Authorization gate: `wms:scope:transfer`.",
         "tags": [
           "WMS"
         ],
@@ -18157,7 +18162,7 @@
       },
       "post": {
         "summary": "Create Outbound Shipment",
-        "description": "Create a outbound shipment draft for the acting warehouse. Tenant context is proxy-injected (x-api-tenant-code); warehouse scope is client-supplied via ?warehouse_code= or X-Warehouse-Code. Authorization gate: `scope.outbound`. Create is atomic (header + lines in one transaction). The echoed document carries `unit_cost` and `total_value` as null with `unit_cost_denied` / `total_value_denied` false: a write never returns a posted shipment, so it has no cost yet. GET the shipment after it posts for its cost.",
+        "description": "Create a outbound shipment draft for the acting warehouse. Tenant context is proxy-injected (x-api-tenant-code); warehouse scope is client-supplied via ?warehouse_code= or X-Warehouse-Code. Authorization gate: `wms:scope:outbound`. Create is atomic (header + lines in one transaction). The echoed document carries `unit_cost` and `total_value` as null with `unit_cost_denied` / `total_value_denied` false: a write never returns a posted shipment, so it has no cost yet. GET the shipment after it posts for its cost.",
         "tags": [
           "WMS"
         ],
@@ -18282,7 +18287,7 @@
         "tags": [
           "WMS"
         ],
-        "description": "Returns a single outbound shipment with its lines and status history. Requires warehouse_code via query parameter or X-Warehouse-Code header. Authorization gate: `scope.view`. The cost of goods shipped (`unit_cost` per line, `total_value` for the shipment) is returned only to a caller holding `scope.financial_view` on the shipment's warehouse; any other caller gets both as null with `unit_cost_denied` / `total_value_denied` true, and the request still answers 200. An API key acts as its member, so grant the scope to that member. Costs are known once the shipment has posted; a shipment not yet posted, or posted before the release that added these fields, answers null.",
+        "description": "Returns a single outbound shipment with its lines and status history. Requires warehouse_code via query parameter or X-Warehouse-Code header. Authorization gate: `wms:scope:view`. The cost of goods shipped (`unit_cost` per line, `total_value` for the shipment) is returned only to a caller holding `wms:scope:financial_view` on the shipment's warehouse; any other caller gets both as null with `unit_cost_denied` / `total_value_denied` true, and the request still answers 200. An API key acts as its member, so grant the scope to that member. Costs are known once the shipment has posted; a shipment not yet posted, or posted before the release that added these fields, answers null.",
         "parameters": [
           {
             "name": "code",
@@ -18371,13 +18376,13 @@
             "description": "Warehouse or shipment not found"
           },
           "500": {
-            "description": "Internal server error, including a failed cost read for a caller holding `scope.financial_view`"
+            "description": "Internal server error, including a failed cost read for a caller holding `wms:scope:financial_view`"
           }
         }
       },
       "patch": {
         "summary": "Update Outbound Shipment",
-        "description": "JSON Merge Patch (RFC 7386) update of an editable outbound shipment. Requires an `If-Match` header carrying the current `updated_at` (concurrency token). Only editable header fields and an optional full `lines` replacement are accepted; `status` and other internal fields are rejected (400). On a DRAFT shipment `lines` replaces the whole list, except on a shipment an order system requested. From PLANNED on, and on an order system's DRAFT shipment, a full replacement is refused (409 `E9675`), and so is a change of `external_ref` on a shipment an order system requested; the only accepted `lines` is the current set with one or more `qty_ordered` lowered, each lowered line carrying a `qty_reduction_reason` (missing reason: 400 `E9674`). Authorization gate: `scope.outbound`. The echoed document carries `unit_cost` and `total_value` as null with `unit_cost_denied` / `total_value_denied` false: a write never returns a posted shipment, so it has no cost yet. GET the shipment after it posts for its cost. A line that names by `product_variant_id` a variant the shipment already holds is kept even if that variant was deleted, on at most as many lines as the shipment holds it on; any other deleted or unknown variant is refused.",
+        "description": "JSON Merge Patch (RFC 7386) update of an editable outbound shipment. Requires an `If-Match` header carrying the current `updated_at` (concurrency token). Only editable header fields and an optional full `lines` replacement are accepted; `status` and other internal fields are rejected (400). On a DRAFT shipment `lines` replaces the whole list, except on a shipment an order system requested. From PLANNED on, and on an order system's DRAFT shipment, a full replacement is refused (409 `E9675`), and so is a change of `external_ref` on a shipment an order system requested; the only accepted `lines` is the current set with one or more `qty_ordered` lowered, each lowered line carrying a `qty_reduction_reason` (missing reason: 400 `E9674`). Authorization gate: `wms:scope:outbound`. The echoed document carries `unit_cost` and `total_value` as null with `unit_cost_denied` / `total_value_denied` false: a write never returns a posted shipment, so it has no cost yet. GET the shipment after it posts for its cost. A line that names by `product_variant_id` a variant the shipment already holds is kept even if that variant was deleted, on at most as many lines as the shipment holds it on; any other deleted or unknown variant is refused.",
         "tags": [
           "WMS"
         ],
@@ -18484,7 +18489,7 @@
         "tags": [
           "WMS"
         ],
-        "description": "Returns paginated list of warehouses the authenticated user has access to within the tenant. Owners and wms_admins see all warehouses; other members see only warehouses where they hold any warehouse scope.",
+        "description": "Returns paginated list of warehouses the authenticated user has access to within the tenant. Owners and holders of wms:admin see all warehouses; other members see only warehouses where they hold any warehouse scope.",
         "parameters": [
           {
             "name": "X-Tenant-Code",
@@ -18930,7 +18935,7 @@
       },
       "post": {
         "summary": "Create Warehouse Transfer",
-        "description": "Create a warehouse transfer draft, PUSH (default) or PULL, for the acting warehouse. The acting warehouse is always the initiator: the source on a PUSH, the destination on a PULL — see `direction`, `destination_warehouse_code` and `source_warehouse_code` on the request schema for the per-direction rule. A PULL requester never learns the source warehouse's stock (no on-hand/availability field is returned for either direction). Tenant context is proxy-injected (x-api-tenant-code); warehouse scope is client-supplied via ?warehouse_code= or X-Warehouse-Code. Authorization gate: `scope.warehouse_transfer` at the acting (initiating) warehouse. Create is atomic (header + lines in one transaction).",
+        "description": "Create a warehouse transfer draft, PUSH (default) or PULL, for the acting warehouse. The acting warehouse is always the initiator: the source on a PUSH, the destination on a PULL — see `direction`, `destination_warehouse_code` and `source_warehouse_code` on the request schema for the per-direction rule. A PULL requester never learns the source warehouse's stock (no on-hand/availability field is returned for either direction). Tenant context is proxy-injected (x-api-tenant-code); warehouse scope is client-supplied via ?warehouse_code= or X-Warehouse-Code. Authorization gate: `wms:scope:warehouse_transfer` at the acting (initiating) warehouse. Create is atomic (header + lines in one transaction).",
         "tags": [
           "WMS"
         ],
@@ -19136,7 +19141,7 @@
       },
       "patch": {
         "summary": "Update Warehouse Transfer",
-        "description": "JSON Merge Patch (RFC 7386) update of an editable warehouse transfer. Requires an `If-Match` header carrying the current `updated_at` (concurrency token). Only editable header fields and an optional full `lines` replacement are accepted; `status` and other internal fields are rejected (400). Authorization gate: `scope.warehouse_transfer`.",
+        "description": "JSON Merge Patch (RFC 7386) update of an editable warehouse transfer. Requires an `If-Match` header carrying the current `updated_at` (concurrency token). Only editable header fields and an optional full `lines` replacement are accepted; `status` and other internal fields are rejected (400). Authorization gate: `wms:scope:warehouse_transfer`.",
         "tags": [
           "WMS"
         ],
@@ -19240,7 +19245,7 @@
     "/wms/inbound-receipts/validate": {
       "post": {
         "summary": "Validate Inbound Receipt",
-        "description": "Side-effect-free validate for a create request: runs the same authorization and validation steps as a real create but performs NO writes and emits NO events. Authorization gate: `scope.inbound`.",
+        "description": "Side-effect-free validate for a create request: runs the same authorization and validation steps as a real create but performs NO writes and emits NO events. Authorization gate: `wms:scope:inbound`.",
         "tags": [
           "WMS"
         ],
@@ -19315,7 +19320,7 @@
     "/wms/inbound-receipts/preview": {
       "post": {
         "summary": "Preview Inbound Receipt",
-        "description": "Side-effect-free preview for a create request: runs the same authorization and validation steps as a real create but performs NO writes and emits NO events. Authorization gate: `scope.inbound`.",
+        "description": "Side-effect-free preview for a create request: runs the same authorization and validation steps as a real create but performs NO writes and emits NO events. Authorization gate: `wms:scope:inbound`.",
         "tags": [
           "WMS"
         ],
@@ -19390,7 +19395,7 @@
     "/wms/inbound-receipts/{code}/actions/{action}": {
       "post": {
         "summary": "Inbound Receipt Lifecycle Action",
-        "description": "Apply a non-posting lifecycle action to a inbound receipt: `submit` (no body) or `cancel` (body `{\"reason\": string, non-empty}`). A receipt whose cancel is locked cancels only for its owner: the member in `owner`, or, when `owner_connector` is set, the member that order-system connection names; anyone else gets 409 `E9680`. Other actions — including inventory-posting/execution verbs — return 404. Requires an `If-Match` concurrency token. Authorization gate: `scope.inbound`; `submit` needs `scope.inbound` only and is accepted whatever the lines cost, a line with no cost included.",
+        "description": "Apply a non-posting lifecycle action to a inbound receipt: `submit` (no body) or `cancel` (body `{\"reason\": string, non-empty}`). A receipt whose cancel is locked cancels only for its owner: the member in `owner`, or, when `owner_connector` is set, the member that order-system connection names; anyone else gets 409 `E9680`. Other actions — including inventory-posting/execution verbs — return 404. Requires an `If-Match` concurrency token. Authorization gate: `wms:scope:inbound`; `submit` needs `wms:scope:inbound` only and is accepted whatever the lines cost, a line with no cost included.",
         "tags": [
           "WMS"
         ],
@@ -19518,7 +19523,7 @@
     "/wms/outbound-shipments/validate": {
       "post": {
         "summary": "Validate Outbound Shipment",
-        "description": "Side-effect-free validate for a create request: runs the same authorization and validation steps as a real create but performs NO writes and emits NO events. Authorization gate: `scope.outbound`.",
+        "description": "Side-effect-free validate for a create request: runs the same authorization and validation steps as a real create but performs NO writes and emits NO events. Authorization gate: `wms:scope:outbound`.",
         "tags": [
           "WMS"
         ],
@@ -19593,7 +19598,7 @@
     "/wms/outbound-shipments/preview": {
       "post": {
         "summary": "Preview Outbound Shipment",
-        "description": "Side-effect-free preview for a create request: runs the same authorization and validation steps as a real create but performs NO writes and emits NO events. Authorization gate: `scope.outbound`.",
+        "description": "Side-effect-free preview for a create request: runs the same authorization and validation steps as a real create but performs NO writes and emits NO events. Authorization gate: `wms:scope:outbound`.",
         "tags": [
           "WMS"
         ],
@@ -19668,7 +19673,7 @@
     "/wms/outbound-shipments/{code}/actions/{action}": {
       "post": {
         "summary": "Outbound Shipment Lifecycle Action",
-        "description": "Apply a non-posting lifecycle action to a outbound shipment: `submit` (no body) or `cancel` (no body) — allowed from DRAFT, PLANNED and AWAITING_EXPORT; cancelling from AWAITING_EXPORT opens a put-back plan that returns the packed goods from OUTBOUND to storage; an EXPORTED shipment is refused with 409 `E9671`. A shipment whose cancel is locked cancels only for its owner: the member in `owner`, or, when `owner_connector` is set, the member that order-system connection names; anyone else gets 409 `E9680`. Other actions — including inventory-posting/execution verbs — return 404. Requires an `If-Match` concurrency token. Authorization gate: `scope.outbound`. The echoed document carries `unit_cost` and `total_value` as null with `unit_cost_denied` / `total_value_denied` false: a write never returns a posted shipment, so it has no cost yet. GET the shipment after it posts for its cost.",
+        "description": "Apply a non-posting lifecycle action to a outbound shipment: `submit` (no body) or `cancel` (no body) — allowed from DRAFT, PLANNED and AWAITING_EXPORT; cancelling from AWAITING_EXPORT opens a put-back plan that returns the packed goods from OUTBOUND to storage; an EXPORTED shipment is refused with 409 `E9671`. A shipment whose cancel is locked cancels only for its owner: the member in `owner`, or, when `owner_connector` is set, the member that order-system connection names; anyone else gets 409 `E9680`. Other actions — including inventory-posting/execution verbs — return 404. Requires an `If-Match` concurrency token. Authorization gate: `wms:scope:outbound`. The echoed document carries `unit_cost` and `total_value` as null with `unit_cost_denied` / `total_value_denied` false: a write never returns a posted shipment, so it has no cost yet. GET the shipment after it posts for its cost.",
         "tags": [
           "WMS"
         ],
@@ -19831,7 +19836,7 @@
     "/wms/warehouse-transfers/validate": {
       "post": {
         "summary": "Validate Warehouse Transfer",
-        "description": "Side-effect-free validate for a create request: runs the same authorization and validation steps as a real create but performs NO writes and emits NO events. Authorization gate: `scope.warehouse_transfer`.",
+        "description": "Side-effect-free validate for a create request: runs the same authorization and validation steps as a real create but performs NO writes and emits NO events. Authorization gate: `wms:scope:warehouse_transfer`.",
         "tags": [
           "WMS"
         ],
@@ -19906,7 +19911,7 @@
     "/wms/warehouse-transfers/preview": {
       "post": {
         "summary": "Preview Warehouse Transfer",
-        "description": "Side-effect-free preview for a create request: runs the same authorization and validation steps as a real create but performs NO writes and emits NO events. Authorization gate: `scope.warehouse_transfer`.",
+        "description": "Side-effect-free preview for a create request: runs the same authorization and validation steps as a real create but performs NO writes and emits NO events. Authorization gate: `wms:scope:warehouse_transfer`.",
         "tags": [
           "WMS"
         ],
@@ -19981,7 +19986,7 @@
     "/wms/warehouse-transfers/{code}/actions/{action}": {
       "post": {
         "summary": "Warehouse Transfer Lifecycle Action",
-        "description": "Apply a non-posting lifecycle action to a warehouse transfer: `submit` (no body) or `cancel` (body `{\"reason\": string, non-empty, at most 255 characters}`). Other actions — including inventory-posting/execution verbs — return 404. Requires an `If-Match` concurrency token. Authorization gate: `scope.warehouse_transfer`.",
+        "description": "Apply a non-posting lifecycle action to a warehouse transfer: `submit` (no body) or `cancel` (body `{\"reason\": string, non-empty, at most 255 characters}`). Other actions — including inventory-posting/execution verbs — return 404. Requires an `If-Match` concurrency token. Authorization gate: `wms:scope:warehouse_transfer`.",
         "tags": [
           "WMS"
         ],
@@ -20102,7 +20107,7 @@
     "/wms/internal-transfers/validate": {
       "post": {
         "summary": "Validate Internal Transfer",
-        "description": "Side-effect-free validate for a create request: runs the same authorization and validation steps as a real create but performs NO writes and emits NO events. Authorization gate: `scope.transfer`.",
+        "description": "Side-effect-free validate for a create request: runs the same authorization and validation steps as a real create but performs NO writes and emits NO events. Authorization gate: `wms:scope:transfer`.",
         "tags": [
           "WMS"
         ],
@@ -20177,7 +20182,7 @@
     "/wms/internal-transfers/preview": {
       "post": {
         "summary": "Preview Internal Transfer",
-        "description": "Side-effect-free preview for a create request: runs the same authorization and validation steps as a real create but performs NO writes and emits NO events. Authorization gate: `scope.transfer`.",
+        "description": "Side-effect-free preview for a create request: runs the same authorization and validation steps as a real create but performs NO writes and emits NO events. Authorization gate: `wms:scope:transfer`.",
         "tags": [
           "WMS"
         ],
@@ -20928,16 +20933,6 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Replay: the same Idempotency-Key was applied with the same comment — the comment the earlier attempt wrote, and nothing stored a second time. Multipart bodies only.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicTaskCommentResponse"
-                }
-              }
-            }
-          },
           "201": {
             "description": "Comment created",
             "headers": {
@@ -20948,6 +20943,16 @@
                 }
               }
             },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTaskCommentResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Replay: the same Idempotency-Key was applied with the same comment — the comment the earlier attempt wrote, and nothing stored a second time. Multipart bodies only.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22161,8 +22166,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Replay: the same Idempotency-Key was applied with the same file — the attachment stored by the earlier attempt, and nothing written.",
+          "201": {
+            "description": "The file is stored and recorded on the task.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22176,8 +22181,8 @@
               }
             }
           },
-          "201": {
-            "description": "The file is stored and recorded on the task.",
+          "200": {
+            "description": "Replay: the same Idempotency-Key was applied with the same file — the attachment stored by the earlier attempt, and nothing written.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22459,7 +22464,7 @@
         "tags": [
           "PCMS"
         ],
-        "description": "Turn one code of any kind into one variant, the way the PCMS scan screen does. The code is trimmed and tried in this order, stopping at the first live variant: SKU, the SKU inside a QR link, barcode, manufacturer code. For each kind an exact match is tried first, then a case-insensitive one, so an exact-case row wins. `matched_by` is `sku`, `qr_url`, `barcode` or `manufacturer_code`. The answer is in the `GET /pcms/variants/{id}` shape and reads the live tables. **Encoding:** pass `code` percent-encoded; a QR link's own `?` and `&` and a `+` in a code (`%2B`) are otherwise cut or read as a space. `404` means no live, non-orphaned variant matched: an unknown code, an orphaned variant (even when a live variant would match the same code by barcode or manufacturer code), or a retired SKU, which answers with code `E9483` and names the old SKU in the message so an out-of-date label can be told from an unknown code. Under a database failure inside a lookup step the resolver reads the step as a miss, so a `404` is not proof the code is unknown; a failure the resolver itself reports is `500`. An `inactive` variant resolves with `status: \"inactive\"`.",
+        "description": "Turn one code of any kind into one variant, the way the PCMS scan screen does. The code is trimmed and tried in this order, stopping at the first live variant: SKU, the SKU inside a QR link, the variant public code (the code itself or the last path segment of a link such as `HTTPS://CAPIGO.APP/V/K7M2QX2`, in any case), barcode, manufacturer code. For each kind an exact match is tried first, then a case-insensitive one, so an exact-case row wins. `matched_by` is `sku`, `qr_url`, `variant_code`, `barcode` or `manufacturer_code`. The answer is in the `GET /pcms/variants/{id}` shape and reads the live tables. **Encoding:** pass `code` percent-encoded; a QR link's own `?` and `&` and a `+` in a code (`%2B`) are otherwise cut or read as a space. `404` means no live, non-orphaned variant matched: an unknown code, an orphaned variant (even when a live variant would match the same code by barcode or manufacturer code), or a retired SKU, which answers with code `E9483` and names the old SKU in the message so an out-of-date label can be told from an unknown code. Under a database failure inside a lookup step the resolver reads the step as a miss, so a `404` is not proof the code is unknown; a failure the resolver itself reports is `500`. An `inactive` variant resolves with `status: \"inactive\"`.",
         "parameters": [
           {
             "name": "code",
@@ -22508,6 +22513,7 @@
                           "enum": [
                             "sku",
                             "qr_url",
+                            "variant_code",
                             "barcode",
                             "manufacturer_code"
                           ]

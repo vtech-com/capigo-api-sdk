@@ -8,7 +8,7 @@ defines what the agent must not get wrong.
 
 | Level     | What it is                                         | Read with                                        | Change with                                                     | Addressed by                  |
 | --------- | -------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------- | ----------------------------- |
-| Tenant    | A key held across the whole tenant: `catalog_*`, `po:*`, `wms_admin` | `capigo members get <user-id> --tenant <code>` → `.data.permissions` | `capigo members permissions add/remove <user-id>`               | the member's **user id**      |
+| Tenant    | A key held across the whole tenant: `catalog:*`, `wms:admin` | `capigo members get <user-id> --tenant <code>` → `.data.permissions` | `capigo members permissions add/remove <user-id>`               | the member's **user id**      |
 | Warehouse | A `scope.*` held in one warehouse only             | `capigo wms warehouses members list --warehouse <code>` | `capigo wms warehouses members add`, `scopes add/remove`, `remove` | the **warehouse membership id** |
 
 The two levels do not touch each other. Changing a tenant key never changes a warehouse membership,
@@ -42,15 +42,15 @@ What to know without looking it up:
 
 - An owner holds everything. Tenant permission changes on an owner are refused (exit 8,
   `PERMISSIONS_NOT_APPLICABLE`); do not try to grant an owner anything.
-- `wms_admin` is a tenant key that covers **every warehouse**. Someone who holds it needs no warehouse
-  membership, and does not appear in a warehouse's member list for that reason. Granting `wms_admin`
-  is a much larger change than granting `scope.admin` in one warehouse: confirm with the user which
+- `wms:admin` is a tenant key that covers **every warehouse**. Someone who holds it needs no warehouse
+  membership, and does not appear in a warehouse's member list for that reason. Granting `wms:admin`
+  is a much larger change than granting `wms:scope:admin` in one warehouse: confirm with the user which
   one they mean.
-- `scope.admin` covers every scope in its own warehouse only.
-- Every operational scope (`scope.inbound`, `scope.outbound`, …) already lets the person enter the
-  warehouse and read what `scope.view` reads. Do not add `scope.view` beside it.
+- `wms:scope:admin` covers every scope in its own warehouse only.
+- Every operational scope (`wms:scope:inbound`, `wms:scope:outbound`, …) already lets the person enter the
+  warehouse and read what `wms:scope:view` reads. Do not add `wms:scope:view` beside it.
 - The API stores only the scopes that are not implied by the others, so the `scopes` it answers may
-  be shorter than what you sent. That is not a failure. Removing the last scope leaves `scope.view`.
+  be shorter than what you sent. That is not a failure. Removing the last scope leaves `wms:scope:view`.
 
 ## Doing it
 
@@ -60,7 +60,7 @@ What to know without looking it up:
    carry permissions. Use `implies` to avoid granting what is already covered.
 3. Pick keys from `capigo permissions list` and drop any that something held already implies.
 4. Confirm the tenant, the person, the level (and warehouse), and the keys with the user unless they
-   already stated exactly those. Revoking access and granting `wms_admin` always get a confirmation.
+   already stated exactly those. Revoking access and granting `wms:admin` always get a confirmation.
 5. Write with the atomic commands. `members permissions add/remove` and
    `wms warehouses members scopes add/remove` change only the keys named. Do not use
    `members update --permission` to add one key: it replaces the whole set.
@@ -70,5 +70,5 @@ What to know without looking it up:
 Adding a key already held, or removing one not held, succeeds and writes nothing. One unknown key
 refuses the whole call (exit 5) and the error names it; fix that key and send again. Only an active
 tenant owner may change tenant keys (exit 3 otherwise). Warehouse memberships may be managed by an
-owner, a `wms_admin` holder, or a `scope.admin` holder in that warehouse. Nobody may remove their own
+owner, a `wms:admin` holder, or a `wms:scope:admin` holder in that warehouse. Nobody may remove their own
 warehouse membership (exit 3).

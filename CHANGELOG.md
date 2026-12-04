@@ -19,6 +19,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Permission keys use the `<domain>:<permission>` format (Capigo API 3.0.0).** Catalog keys are
+  now `catalog:admin`, `catalog:contributor` and `catalog:view`; the WMS tenant key is `wms:admin`;
+  the 13 warehouse scopes are `wms:scope:<name>`. The API refuses the old underscore and `scope.`
+  spellings. The CLI passes keys through as typed, so only help, examples and the bundled skill
+  change. `api/openapi.json` is synced to 3.0.0.
 - **`tasks list` / `tasks get` help.** `--sort` now lists every column the default list orders by
   (`created_at`, `updated_at`, `due_date`, `priority`, `position`), and the output examples show the
   task's `position` field: its place in its board list, `null` for a task on no list and every
