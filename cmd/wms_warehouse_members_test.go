@@ -4,7 +4,7 @@ import (
 	"testing"
 )
 
-const wmsMemberReply = `{"data":{"id":"m1","user_id":"u1","scopes":["scope.inbound"],"status":"active"}}`
+const wmsMemberReply = `{"data":{"id":"m1","user_id":"u1","scopes":["wms:scope:inbound"],"status":"active"}}`
 
 func TestWMSWarehouseMembersList(t *testing.T) {
 	setFlags(t, wmsWarehouseMembersListCmd, "tenant", "acme", "warehouse", "WH HN", "page", "2", "limit", "50")
@@ -25,7 +25,7 @@ func TestWMSWarehouseMembersList(t *testing.T) {
 
 func TestWMSWarehouseMembersAddSendsUserAndScopes(t *testing.T) {
 	setFlags(t, wmsWarehouseMembersAddCmd, "tenant", "acme", "warehouse", "WH-HN",
-		"user-id", " u1 ", "scope", "scope.inbound", "scope", " scope.outbound ")
+		"user-id", " u1 ", "scope", "wms:scope:inbound", "scope", " wms:scope:outbound ")
 
 	seen, printed := callAgainstStatus(t, 201, wmsMemberReply,
 		func() { _ = wmsWarehouseMembersAddCmd.RunE(wmsWarehouseMembersAddCmd, nil) })
@@ -40,7 +40,7 @@ func TestWMSWarehouseMembersAddSendsUserAndScopes(t *testing.T) {
 		t.Errorf("user_id = %v, want the trimmed u1", seen.body["user_id"])
 	}
 	scopes, _ := seen.body["scopes"].([]any)
-	if len(scopes) != 2 || scopes[1] != "scope.outbound" {
+	if len(scopes) != 2 || scopes[1] != "wms:scope:outbound" {
 		t.Errorf("scopes = %v, want both trimmed scopes", seen.body["scopes"])
 	}
 	if data, _ := printedData(t, printed); data["id"] != "m1" {
@@ -49,7 +49,7 @@ func TestWMSWarehouseMembersAddSendsUserAndScopes(t *testing.T) {
 }
 
 // The API requires the scopes array even when it is empty, and an empty one
-// stores scope.view; a null would be refused.
+// stores wms:scope:view; a null would be refused.
 func TestWMSWarehouseMembersAddWithoutScopesSendsAnEmptyArray(t *testing.T) {
 	setFlags(t, wmsWarehouseMembersAddCmd, "tenant", "acme", "warehouse", "WH-HN", "user-id", "u1")
 
@@ -68,7 +68,7 @@ func TestWMSWarehouseMembersScopesCallTheirOwnRoute(t *testing.T) {
 			if change == "remove" {
 				c = wmsWarehouseMembersScopesRemoveCmd
 			}
-			setFlags(t, c, "tenant", "acme", "warehouse", "WH-HN", "scope", "scope.outbound")
+			setFlags(t, c, "tenant", "acme", "warehouse", "WH-HN", "scope", "wms:scope:outbound")
 
 			seen, _ := callAgainst(t, wmsMemberReply, func() { _ = c.RunE(c, []string{" m1 "}) })
 

@@ -167,7 +167,7 @@ OUTPUT
                   "display_name": "Tram Nguyen", "email": "tram@acme.vn",
                   "role": "owner", "avatar_url": null,
                   "title": null, "department": null, "birthday": null,
-                  "permissions": ["catalog_view", "po:view"] },
+                  "permissions": ["catalog:view", "wms:admin"] },
         "meta": { "tenant": "acme", "tenant_source": "flag" }
       }
 
@@ -423,7 +423,7 @@ FLAGS
       The member's complete set of permissions after the call, for a non-owner.
       It replaces the old set. --clear-permissions empties it.
 
-        capigo members update 4d9a… --tenant acme --permission wms_admin --permission catalog_view
+        capigo members update 4d9a… --tenant acme --permission wms:admin --permission catalog:view
 
 OUTPUT
   The member's stored state is at .data (no email or mobile):
@@ -431,7 +431,7 @@ OUTPUT
       { "data": { "id": "4d9a…", "role": "member", "status": "active",
                   "display_name": "Tram Nguyen", "member_code": "EMP-001",
                   "job_title": "Picker", "department": null, "bio": null,
-                  "permissions": ["catalog_view", "wms_admin"], "positions": [] },
+                  "permissions": ["catalog:view", "wms:admin"], "positions": [] },
         "meta": { "tenant": "acme", "tenant_source": "flag",
                   "server_time": "2026-10-07T03:54:51Z" } }
 
