@@ -9,6 +9,21 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **`wms system-costs`.** Read the company-wide cost of variants: total stock value divided by total
+  quantity across every warehouse, per currency. Look up by `--sku` or `--variant-id` (up to 100), or
+  follow a change feed with `--updated-since`, `--cursor` and `--limit`. A cost the key may not see
+  is `null` with `system_cost_denied: true`.
+- **Bundled skill: system costs in `references/domains/wms.md`.** How an agent reports denied costs,
+  missing variants, per-currency rows and feed pages.
+
+### Changed
+
+- **`api/openapi.json` synced from the unreleased platform branch (3.0.0).** Adds
+  `GET /wms/system-costs`. Taken from vtech-com/capigo#1892 before deploy; re-sync with
+  `make update-spec` after the release.
+
 ## [0.35.0] — 2026-11-16
 
 ### Added

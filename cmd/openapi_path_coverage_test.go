@@ -192,6 +192,7 @@ var implementedOps = map[string]string{
 	"GET /wms/locations":            "wms locations list",
 	"GET /wms/locations/{code}":     "wms locations get",
 	"POST /wms/availability-checks": "wms availability check",
+	"GET /wms/system-costs":         "wms system-costs",
 
 	"GET /wms/inbound-receipts":                          "wms inbound list",
 	"GET /wms/inbound-receipts/{code}":                   "wms inbound get",
