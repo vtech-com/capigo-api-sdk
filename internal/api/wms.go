@@ -199,6 +199,13 @@ func (c *Client) CheckWMSAvailability(ctx context.Context, body any, tenant *str
 	return c.Do(ctx, "POST", "/wms/availability-checks", body, tenant)
 }
 
+// GetWMSSystemCosts reads the company-wide cost of variants. q holds exactly
+// one of variant_ids, skus or updated_since, plus cursor and limit with the
+// last.
+func (c *Client) GetWMSSystemCosts(ctx context.Context, q url.Values, tenant *string) (*Response, error) {
+	return c.Do(ctx, "GET", wmsPath("system-costs", nil, q), nil, tenant)
+}
+
 // availabilityLineKinds maps what a caller writes before the "=" of a --line
 // to the body field that names a variant.
 var availabilityLineKinds = map[string]string{

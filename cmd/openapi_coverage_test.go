@@ -49,6 +49,9 @@ var aliasMap = map[string]string{
 	// warehouse_code is the acting warehouse on every warehouse-scoped WMS call.
 	// The CLI names it --warehouse, as --tenant names tenant_code.
 	"warehouse_code": "warehouse",
+	// The system-costs lookups take repeatable singular flags, like --variant-id elsewhere.
+	"variant_ids": "variant-id",
+	"skus":        "sku",
 }
 
 // intentionallyUnexposed lists params that the CLI deliberately does not expose
@@ -123,6 +126,7 @@ var commandPathMapping = []struct {
 	{name: "permissionsListCmd", cmd: permissionsListCmd, path: "/permissions", flags: func(n string) bool { return permissionsListCmd.Flags().Lookup(n) != nil }},
 	{name: "wmsLocationsListCmd", cmd: wmsLocationsListCmd, path: "/wms/locations", flags: func(n string) bool { return wmsLocationsListCmd.Flags().Lookup(n) != nil }},
 	{name: "wmsLocationsGetCmd", cmd: wmsLocationsGetCmd, path: "/wms/locations/{code}", flags: func(n string) bool { return wmsLocationsGetCmd.Flags().Lookup(n) != nil }},
+	{name: "wmsSystemCostsCmd", cmd: wmsSystemCostsCmd, path: "/wms/system-costs", flags: func(n string) bool { return wmsSystemCostsCmd.Flags().Lookup(n) != nil }},
 	{name: "wmsInbound.list", cmd: wmsInbound.list, path: "/wms/inbound-receipts", flags: func(n string) bool { return wmsInbound.list.Flags().Lookup(n) != nil }},
 	{name: "wmsInbound.get", cmd: wmsInbound.get, path: "/wms/inbound-receipts/{code}", flags: func(n string) bool { return wmsInbound.get.Flags().Lookup(n) != nil }},
 	{name: "wmsOutbound.list", cmd: wmsOutbound.list, path: "/wms/outbound-shipments", flags: func(n string) bool { return wmsOutbound.list.Flags().Lookup(n) != nil }},

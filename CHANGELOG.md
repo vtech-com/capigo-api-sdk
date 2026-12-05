@@ -11,6 +11,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **`wms system-costs`.** Read the company-wide cost of variants: total stock value divided by total
+  quantity across every warehouse, per currency. Look up by `--sku` or `--variant-id` (up to 100), or
+  follow a change feed with `--updated-since`, `--cursor` and `--limit`. A cost the key may not see
+  is `null` with `system_cost_denied: true`.
+- **Bundled skill: system costs in `references/domains/wms.md`.** How an agent reports denied costs,
+  missing variants, per-currency rows and feed pages.
 - **`tasks list --board-list-id <uuid> --sort position`.** Returns one board list in the order the
   board shows it, top card first, ties broken by `created_at` (Capigo API 2.13.0). `--sort position`
   without `--board-list-id`, or with `--scope mine`, `--archived`, `--include-archived`,
@@ -19,6 +25,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **`api/openapi.json` synced from the unreleased platform branch.** Adds `GET /wms/system-costs`.
+  Taken from vtech-com/capigo#1892 before deploy; re-sync with `make update-spec` after the release.
 - **Permission keys use the `<domain>:<permission>` format (Capigo API 3.0.0).** Catalog keys are
   now `catalog:admin`, `catalog:contributor` and `catalog:view`; the WMS tenant key is `wms:admin`;
   the 13 warehouse scopes are `wms:scope:<name>`. The API refuses the old underscore and `scope.`
