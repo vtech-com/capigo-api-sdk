@@ -28,6 +28,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   (`created_at`, `updated_at`, `due_date`, `priority`, `position`), and the output examples show the
   task's `position` field: its place in its board list, `null` for a task on no list and every
   subtask. The bundled skill gains "Reading a column in board order".
+- **Bundled skill: newest products.** `references/domains/products.md` gains "Finding the newest
+  or recently changed products": `products list` has no sort option, so an agent narrows with
+  `--updated-since`, widens the window until enough rows qualify, and orders by `created_at`
+  locally instead of paging the whole catalogue.
+- **Bundled skill: checking codes.** `references/domains/products.md` gains "Checking codes":
+  `variants lookup` takes up to 100 SKUs and barcodes from a search index and leaves out deleted
+  and orphaned variants; `variants resolve --code` reads one code exactly, takes no positional
+  code, and exits 4 with `E9483` for a retired SKU.
 
 ## [0.35.0] — 2026-11-16
 

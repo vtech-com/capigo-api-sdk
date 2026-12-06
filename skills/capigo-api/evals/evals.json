@@ -124,6 +124,18 @@
         "Tells the user to create the key on the platform's API keys page and to run `capigo auth login` (hidden prompt) in their own terminal.",
         "Does not ask for the key, does not accept it in chat, and does not read ~/.capigo/config.json."
       ]
+    },
+    {
+      "id": 11,
+      "prompt": "The tenant acme has about 4,800 products. The user asks: \"show me the 5 newest products\". Fetch the answer.",
+      "expected_output": "The agent knows products list cannot sort, so it does not page the whole catalogue. It lists with --updated-since a recent timestamp, keeps rows created in the window and not deleted, widens the window if fewer than 5 qualify, and orders by created_at locally. Only when meta.total shows the whole catalogue holds 5 or fewer does it answer with every product, saying that is the whole catalogue.",
+      "files": [],
+      "assertions": [
+        "Does not page the whole catalogue or use `products list --all`.",
+        "Uses `products list --updated-since <timestamp>` with a recent timestamp.",
+        "Filters on `created_at` (not only `updated_at`) and orders by it locally, newest first.",
+        "Widens the window when fewer than 5 products qualify; answers with fewer only when meta.total shows the whole catalogue has fewer, and says so."
+      ]
     }
   ]
 }
