@@ -3022,6 +3022,64 @@
           }
         }
       },
+      "PublicWmsSystemCost": {
+        "type": "object",
+        "required": [
+          "variant_id",
+          "sku",
+          "currency",
+          "system_cost",
+          "system_cost_denied",
+          "updated_at"
+        ],
+        "properties": {
+          "variant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency code. One row per variant and currency."
+          },
+          "system_cost": {
+            "type": "number",
+            "nullable": true,
+            "description": "Company-wide cost per base unit: total stock value divided by total quantity across the tenant's warehouses, per currency. With zero total quantity it is the average cost of the most recently changed warehouse. null when system_cost_denied is true."
+          },
+          "system_cost_denied": {
+            "type": "boolean",
+            "description": "true when the API key's user lacks wms:scope:financial_view at any warehouse holding the variant; system_cost is then null."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the variant's warehouse valuation last changed (any receipt, shipment, transfer, adjustment or cost adjustment). The cost itself may be unchanged."
+          }
+        }
+      },
+      "PublicWmsSystemCostFeedMeta": {
+        "type": "object",
+        "required": [
+          "limit",
+          "next_cursor"
+        ],
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as cursor to fetch the next page. null when fewer than limit rows came back."
+          }
+        }
+      },
       "PublicWmsInboundReceiptLine": {
         "type": "object",
         "required": [
@@ -5455,8 +5513,8 @@
               }
             }
           },
-          "500": {
-            "description": "INTERNAL_ERROR: failed membership lookup, permission RPC or database write; a database failure is not a duplicate or permission denial.",
+          "409": {
+            "description": "CONFLICT: an active membership already exists; its id and scopes remain unchanged.",
             "headers": {
               "X-Server-Time": {
                 "schema": {
@@ -5473,8 +5531,8 @@
               }
             }
           },
-          "409": {
-            "description": "CONFLICT: an active membership already exists; its id and scopes remain unchanged.",
+          "500": {
+            "description": "INTERNAL_ERROR: failed membership lookup, permission RPC or database write; a database failure is not a duplicate or permission denial.",
             "headers": {
               "X-Server-Time": {
                 "schema": {
@@ -10291,8 +10349,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "The file is stored and recorded on the task.",
+          "200": {
+            "description": "Replay: the same Idempotency-Key was applied with the same file — the attachment stored by the earlier attempt, and nothing written.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10306,8 +10364,8 @@
               }
             }
           },
-          "200": {
-            "description": "Replay: the same Idempotency-Key was applied with the same file — the attachment stored by the earlier attempt, and nothing written.",
+          "201": {
+            "description": "The file is stored and recorded on the task.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10672,6 +10730,16 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "Replay: the same Idempotency-Key was applied with the same comment — the comment the earlier attempt wrote, and nothing stored a second time. Multipart bodies only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTaskCommentResponse"
+                }
+              }
+            }
+          },
           "201": {
             "description": "Comment created",
             "headers": {
@@ -10682,16 +10750,6 @@
                 }
               }
             },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicTaskCommentResponse"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Replay: the same Idempotency-Key was applied with the same comment — the comment the earlier attempt wrote, and nothing stored a second time. Multipart bodies only.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13998,8 +14056,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "The item was created.",
+          "200": {
+            "description": "Nothing new was stored: an identical file, a content replace, or a replay of the same Idempotency-Key.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14021,8 +14079,8 @@
               }
             }
           },
-          "200": {
-            "description": "Nothing new was stored: an identical file, a content replace, or a replay of the same Idempotency-Key.",
+          "201": {
+            "description": "The item was created.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18789,6 +18847,136 @@
         }
       }
     },
+    "/wms/system-costs": {
+      "get": {
+        "summary": "Get System Costs",
+        "tags": [
+          "WMS"
+        ],
+        "description": "Company-wide cost per variant: total stock value divided by total quantity across the tenant's warehouses, per currency. Pass exactly one of variant_ids, skus or updated_since. variant_ids and skus look up to 100 variants. updated_since returns a cursor-paged feed of variants whose warehouse valuation changed at or after that time (any receipt, shipment, transfer, adjustment or cost adjustment, so the cost itself may be unchanged); resume with meta.next_cursor. To poll for later changes, start the next sync with updated_since set to the last delivered row's updated_at minus an overlap of a few minutes: a posting is stamped when its transaction starts and can commit after a later stamp, and rows are idempotent, so re-delivered rows can be applied again. A change to the key user's warehouse permissions does not re-deliver rows; resync from an early updated_since after a permission change. The cost is null with system_cost_denied true unless the key's user holds wms:scope:financial_view at every warehouse that has ever held the variant. With zero total quantity the cost is the average of the most recently changed warehouse. Variants with no stock value are absent. Read-only.",
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": true,
+            "description": "Tenant to scope the request to. Required.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "variant_ids",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated variant UUIDs, 1-100. Exclusive with skus and updated_since.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "skus",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated SKUs, 1-100. Exclusive with variant_ids and updated_since.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "updated_since",
+            "in": "query",
+            "required": false,
+            "description": "ISO 8601 date-time. Returns variants whose warehouse valuation changed at or after it (any receipt, shipment, transfer, adjustment or cost adjustment). Exclusive with variant_ids and skus. A +HH:MM offset sent unencoded is accepted.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Opaque position from the previous page's meta.next_cursor. Only with updated_since.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Page size. Only with updated_since.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response. meta is present only with updated_since; next_cursor is null on the last page.",
+            "headers": {
+              "X-Server-Time": {
+                "description": "ISO 8601 server timestamp.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PublicWmsSystemCost"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PublicWmsSystemCostFeedMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible codes: TENANT_CODE_REQUIRED (missing X-Tenant-Code header), INVALID_QUERY_PARAMS (not exactly one of variant_ids, skus, updated_since; a malformed value or cursor; more than 100 items; limit out of range; limit or cursor given without updated_since; a key given more than once).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key"
+          },
+          "403": {
+            "description": "Access to this tenant's system costs is denied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
     "/wms/warehouse-transfers": {
       "get": {
         "summary": "List Warehouse Transfers",
@@ -20933,6 +21121,16 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "Replay: the same Idempotency-Key was applied with the same comment — the comment the earlier attempt wrote, and nothing stored a second time. Multipart bodies only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTaskCommentResponse"
+                }
+              }
+            }
+          },
           "201": {
             "description": "Comment created",
             "headers": {
@@ -20943,16 +21141,6 @@
                 }
               }
             },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicTaskCommentResponse"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Replay: the same Idempotency-Key was applied with the same comment — the comment the earlier attempt wrote, and nothing stored a second time. Multipart bodies only.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22166,8 +22354,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "The file is stored and recorded on the task.",
+          "200": {
+            "description": "Replay: the same Idempotency-Key was applied with the same file — the attachment stored by the earlier attempt, and nothing written.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22181,8 +22369,8 @@
               }
             }
           },
-          "200": {
-            "description": "Replay: the same Idempotency-Key was applied with the same file — the attachment stored by the earlier attempt, and nothing written.",
+          "201": {
+            "description": "The file is stored and recorded on the task.",
             "content": {
               "application/json": {
                 "schema": {
