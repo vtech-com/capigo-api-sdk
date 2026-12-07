@@ -3,8 +3,10 @@ package cmd
 import (
 	"encoding/json"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -254,4 +256,96 @@ func TestWMSAvailabilityCheckBuildsItsBody(t *testing.T) {
 	if !strings.Contains(printed, `"line_no": 1`) {
 		t.Errorf("the rows must be on stdout:\n%s", printed)
 	}
+}
+
+func TestWMSSystemCostsLooksUpBySKU(t *testing.T) {
+	c := wmsSystemCostsCmd
+	setFlags(t, c, "tenant", "acme", "sku", "A", "sku", "B,A")
+
+	seen, printed := callAgainst(t, `{"data":[{"sku":"A","currency":"VND","system_cost":125000,"system_cost_denied":false}]}`,
+		func() { _ = c.RunE(c, nil) })
+
+	if seen.method != "GET" || seen.path != "/wms/system-costs" {
+		t.Errorf("call = %s %s", seen.method, seen.path)
+	}
+	if got := mustQuery(t, seen.query); got.Get("skus") != "A,B" || len(got) != 1 {
+		t.Errorf("query = %v, want only skus=A,B", got)
+	}
+	if seen.tenant != "acme" {
+		t.Errorf("tenant = %q", seen.tenant)
+	}
+	if !strings.Contains(printed, `"system_cost": 125000`) {
+		t.Errorf("the rows must be on stdout:\n%s", printed)
+	}
+}
+
+func TestWMSSystemCostsFeedSendsCursorAndLimit(t *testing.T) {
+	c := wmsSystemCostsCmd
+	setFlags(t, c, "tenant", "acme", "updated-since", "2026-12-01T00:00:00Z", "cursor", "abc", "limit", "25")
+
+	seen, printed := callAgainst(t, `{"data":[],"meta":{"limit":25,"next_cursor":"def"}}`, func() { _ = c.RunE(c, nil) })
+
+	got := mustQuery(t, seen.query)
+	want := url.Values{"updated_since": {"2026-12-01T00:00:00Z"}, "cursor": {"abc"}, "limit": {"25"}}
+	if len(got) != len(want) {
+		t.Errorf("query = %v, want %v", got, want)
+	}
+	for k := range want {
+		if got.Get(k) != want.Get(k) {
+			t.Errorf("query %s = %q, want %q", k, got.Get(k), want.Get(k))
+		}
+	}
+	var doc struct {
+		Meta map[string]any `json:"meta"`
+	}
+	if err := json.Unmarshal([]byte(printed), &doc); err != nil {
+		t.Fatalf("stdout is not one JSON document: %v\n%s", err, printed)
+	}
+	if doc.Meta["next_cursor"] != "def" {
+		t.Errorf("meta.next_cursor must be on stdout, got %v\n%s", doc.Meta["next_cursor"], printed)
+	}
+}
+
+// failValidation exits the process, so each case runs the built binary and
+// asserts exit 5 with no request sent.
+func TestWMSSystemCostsRejectsBadInputBeforeAnyCall(t *testing.T) {
+	skus101 := make([]string, 101)
+	for i := range skus101 {
+		skus101[i] = "S" + strconv.Itoa(i)
+	}
+	base := []string{"wms", "system-costs", "--tenant", "acme"}
+	cases := []struct {
+		name string
+		args []string
+	}{
+		{"none given", nil},
+		{"two given", []string{"--sku", "A", "--updated-since", "2026-12-01T00:00:00Z"}},
+		{"cursor without updated-since", []string{"--sku", "A", "--cursor", "x"}},
+		{"limit without updated-since", []string{"--sku", "A", "--limit", "5"}},
+		{"limit 0", []string{"--updated-since", "2026-12-01T00:00:00Z", "--limit", "0"}},
+		{"limit 101", []string{"--updated-since", "2026-12-01T00:00:00Z", "--limit", "101"}},
+		{"101 skus", []string{"--sku", strings.Join(skus101, ",")}},
+		{"blank sku", []string{"--sku", " , "}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFakeAPI(t)
+			r := runCapigo(t, baseEnv(t.TempDir(), f, "CAPIGO_API_KEY=csk_x"), append(append([]string{}, base...), tc.args...)...)
+			if r.code != 5 {
+				t.Errorf("exit = %d, want 5\nstdout: %s", r.code, r.stdout)
+			}
+			if n := len(f.requests()); n != 0 {
+				t.Errorf("%d request(s) sent, want none", n)
+			}
+		})
+	}
+}
+
+func mustQuery(t *testing.T, raw string) url.Values {
+	t.Helper()
+	q, err := url.ParseQuery(raw)
+	if err != nil {
+		t.Fatalf("parse query %q: %v", raw, err)
+	}
+	return q
 }

@@ -5,7 +5,7 @@ description: >
   work an agent does for a tenant. Use this whenever a request maps to Capigo data or
   capabilities — tasks, boards, members, products, variants, brands, categories, product types,
   product properties and property definitions, VAT policies, units, warehouses, stock locations, inbound
-  receipts, outbound shipments, stock transfers, availability, permissions and warehouse access,
+  receipts, outbound shipments, stock transfers, availability, stock costs, permissions and warehouse access,
   tenants, authentication, configuration — even when the user never names the CLI or Capigo
   itself, and in whatever language they ask: "create a task and assign it to someone",
   "give Lan inbound access to the Hanoi warehouse", "what's on the board this week",
@@ -224,13 +224,15 @@ domain reference after reading leaf help:
 - [`references/domains/boards.md`](./references/domains/boards.md) when placing a task on a board
   or list, or reading a board by code;
 - [`references/domains/wms.md`](./references/domains/wms.md) for anything under `capigo wms`:
-  warehouses, locations, availability, and the four stock documents;
+  warehouses, locations, availability, system costs, and the four stock documents;
 - [`references/domains/permissions.md`](./references/domains/permissions.md) for granting or
   revoking access: tenant permission keys (`capigo members permissions`), warehouse memberships and
   scopes (`capigo wms warehouses members`), and the catalog (`capigo permissions list`).
 
 For product creation, for any write to `properties` or a property definition, and for adding or
-removing a catalog tag, read `products.md` after the leaf help. For task or subtask
+removing a catalog tag, read `products.md` after the leaf help; read it too before finding the
+newest or recently changed products, which the list cannot sort, and before checking SKUs or
+barcodes, where `variants lookup` and `variants resolve` differ. For task or subtask
 creation, or for posting a comment, read `tasks.md` after the relevant leaf help; read `boards.md`
 as well only for board placement. For any `capigo wms` write, and for reporting a WMS read to the user, read `wms.md`: its
 verdicts, null costs, and statuses are easy to report wrongly. For any grant or revocation, read

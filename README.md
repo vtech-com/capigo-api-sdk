@@ -206,7 +206,8 @@ capigo tasks list                    List tasks (--query/-q, --status, --priorit
                                       --owner-id, --board-id, --board-list-id, --due-after/--due-before,
                                       --created-after/--created-before, --updated-after/--updated-before,
                                       --parent-task-id, --label <name> (repeatable; tasks with every
-                                      label), --sort <column:direction>, --include-archived,
+                                      label), --sort <column:direction> (position orders one
+                                      --board-list-id as the board shows it), --include-archived,
                                       --page, --limit)
                                       Three modes of its own, mutually exclusive: --scope mine (your own
                                       tasks — the API's AND-only filters cannot ask for owner OR assignee),
@@ -354,6 +355,8 @@ capigo wms locations get <code> --warehouse <c>   Get one location with its pare
 capigo wms availability check --warehouse <c>... --line sku=<sku>,demand=<n>...
                                        Score 0-100 how well each warehouse covers each line; never
                                        returns on-hand stock
+capigo wms system-costs --sku <sku>... | --variant-id <uuid>... | --updated-since <ts> [--cursor <c>] [--limit <n>]
+                                       Company-wide cost per variant and currency, across every warehouse
 capigo wms <doc> list --warehouse <c>        List one warehouse's documents (--status, -q, --sort; max 50 a page)
 capigo wms <doc> get <code> --warehouse <c>  Get a document with its lines and history
 capigo wms <doc> validate|preview --warehouse <c> --from-json <path|->
@@ -389,7 +392,7 @@ Run `capigo <group> <command> --help` for the complete, authoritative flag list 
 
 `--tenant <code>` appears as a local flag on commands that require or accept a tenant scope (e.g. `capigo products list --tenant acme`). It is not a global flag. The active config profile is always read from `~/.capigo/config.json` and cannot be overridden at runtime.
 
-Every PCMS command (`products`, `variants`, `brands`, `categories`, `product-types`, `units`) **requires** a tenant on every verb. `tasks list`/`get`, `boards list`/`get` (`boards get --code` needs one), `boards members list`, and `members list`/`get` accept an *optional* `--tenant` — omit it to read across every tenant the API key can reach (`meta.tenant` is then absent — there is no single tenant to name). A key bound to one workspace narrows that read to that workspace, and naming any other one with `--tenant` fails with exit `3`; see [Working across several workspaces](#working-across-several-workspaces). `labels list` needs a tenant when the key reaches several. `tasks create` and `tasks subtasks create` always require a tenant; `tasks subtasks list` requires a tenant only when addressed by `--code`. Board writes — `boards create`, `boards update`, `boards lists create`, `boards lists update`, and `boards members add`/`update`/`remove` — always require a tenant: they write into one workspace. Every `wms` command requires a tenant too, and every one but `wms warehouses` and `wms availability check` also takes `--warehouse <code>`: a WMS record is addressed by its code inside one warehouse.
+Every PCMS command (`products`, `variants`, `brands`, `categories`, `product-types`, `units`) **requires** a tenant on every verb. `tasks list`/`get`, `boards list`/`get` (`boards get --code` needs one), `boards members list`, and `members list`/`get` accept an *optional* `--tenant` — omit it to read across every tenant the API key can reach (`meta.tenant` is then absent — there is no single tenant to name). A key bound to one workspace narrows that read to that workspace, and naming any other one with `--tenant` fails with exit `3`; see [Working across several workspaces](#working-across-several-workspaces). `labels list` needs a tenant when the key reaches several. `tasks create` and `tasks subtasks create` always require a tenant; `tasks subtasks list` requires a tenant only when addressed by `--code`. Board writes — `boards create`, `boards update`, `boards lists create`, `boards lists update`, and `boards members add`/`update`/`remove` — always require a tenant: they write into one workspace. Every `wms` command requires a tenant too, and every one but `wms warehouses`, `wms availability check` and `wms system-costs` also takes `--warehouse <code>`: a WMS record is addressed by its code inside one warehouse.
 
 ## Products
 

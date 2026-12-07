@@ -143,6 +143,14 @@ func TestWMSEndpoints(t *testing.T) {
 			},
 			wantMethod: "POST", wantPath: "/wms/availability-checks", wantQuery: url.Values{}, wantBody: true,
 		},
+		{
+			name: "system costs",
+			call: func(c *Client) error {
+				_, err := c.GetWMSSystemCosts(context.Background(), url.Values{"skus": {"A,B"}}, &tenant)
+				return err
+			},
+			wantMethod: "GET", wantPath: "/wms/system-costs", wantQuery: url.Values{"skus": {"A,B"}},
+		},
 	}
 
 	for _, tt := range tests {

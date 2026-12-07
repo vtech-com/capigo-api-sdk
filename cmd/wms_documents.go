@@ -484,7 +484,7 @@ A transfer is listed from both of its warehouses.`,
           "kind": "validate", "valid": true,
           "checks": [
             { "check": "acting_warehouse_scope", "ok": true,
-              "detail": "Acting warehouse \"WH-HN\" holds scope.warehouse_transfer" },
+              "detail": "Acting warehouse \"WH-HN\" holds wms:scope:warehouse_transfer" },
             { "check": "body_contract", "ok": true,
               "detail": "Request body conforms to the create contract (direction: PUSH)" },
             { "check": "destination_warehouse", "ok": true,

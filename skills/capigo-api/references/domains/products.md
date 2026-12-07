@@ -1,7 +1,8 @@
 # Product domain relationships
 
 Read this only when creating or changing products, variants, options, properties, catalog tags,
-or product references. Leaf help is authoritative for command flags; this document defines the product model
+or product references, when finding the newest or recently changed products, or when checking
+SKUs or barcodes. Leaf help is authoritative for command flags; this document defines the product model
 the agent must preserve.
 
 ## Create flow
@@ -114,6 +115,46 @@ Catalog tags are not task labels; `capigo labels` is the other set. On a product
   answer may mean a misspelled tag: check `capigo tags list` before reporting "none".
 - After a change, report the tags in `.data` as returned, not the name you sent: the stored
   spelling may differ.
+
+## Finding the newest or recently changed products
+
+`products list` has no sort option: rows come back in the server's order, not newest first. Never
+page the whole catalogue to find "the newest" or "what changed lately"; on a large catalogue that
+is hundreds of calls. Narrow by time instead:
+
+1. Take a recent timestamp: a day before now, from `meta.server_time` of any earlier call or the
+   shell clock in UTC.
+2. `capigo products list --tenant <code> --updated-since <timestamp> --limit 100`, paging while
+   `meta.has_more` is true.
+3. A product created after the timestamp was also updated after it, so it is in this window. Keep
+   the rows whose `created_at` is at or after the timestamp and whose `is_deleted` is false.
+   Products changed in the window but created earlier come back too; they do not count toward
+   "newest".
+4. If fewer rows remain than the user asked for, widen the window (a week, a month, a quarter,
+   a year) and repeat. Once a year still has too few, read `meta.total` from one call with no
+   `--updated-since` and `--limit 1`. A total no larger than the number asked means the catalogue
+   is that small: list it all, answer with every product, and say that is the whole catalogue.
+   Otherwise keep widening the window.
+5. Order the rows by `created_at`, newest first, and take the number asked for. For "recently
+   changed", order by `updated_at` instead and skip the `created_at` filter.
+
+## Checking codes
+
+Two commands turn SKUs and barcodes into variants. Pick by how many codes and how exact:
+
+- `capigo variants lookup --tenant <code> --sku <sku> --barcode <code>` checks many codes in one
+  call. `--sku` and `--barcode` repeat, and `--sku-file` / `--barcode-file` read one code per line.
+  It takes at most 100 codes in total; split a larger set. It reads a search index that refreshes
+  about once a minute, so a variant created or deleted in the last minute may be missing or still
+  listed. Deleted and orphaned variants are never returned. Unmatched codes are in
+  `.data.not_found.skus[]` and `.data.not_found.barcodes[]`.
+- `capigo variants resolve --tenant <code> --code <code>` reads one code exactly, from the tables.
+  The code goes in `--code`; a positional code is a usage error. Exit 4 means no live variant has
+  it. Exit 4 with code `E9483` means a retired SKU: a deleted variant's SKU, which stays reserved,
+  so it is not free to reuse.
+
+Use `lookup` for a list, then `resolve` for a code whose answer must be exact: one just created,
+or one `lookup` did not find.
 
 ## Images
 

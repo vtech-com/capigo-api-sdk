@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -517,6 +519,157 @@ a warehouse falls short.
 
 USAGE
   capigo wms availability check --tenant <code> --warehouse <code>... --line <line>...`,
+}
+
+var wmsSystemCosts struct {
+	tenant       string
+	variantIDs   []string
+	skus         []string
+	updatedSince string
+	cursor       string
+	limit        int
+}
+
+var wmsSystemCostsCmd = &cobra.Command{
+	Use:   "system-costs",
+	Short: "Read the company-wide cost of variants across every warehouse",
+	Long: `Read the company-wide cost of variants across every warehouse.
+
+PURPOSE
+  The system cost of a variant is its total stock value divided by its total
+  quantity across all of the tenant's warehouses, per currency. Use it to
+  price, margin-check or value stock without adding warehouses up yourself.
+  Read-only.
+
+USAGE
+  capigo wms system-costs --tenant <code>
+          (--variant-id <uuid>... | --sku <sku>... |
+           --updated-since <timestamp> [--cursor <c>] [--limit <n>])
+
+FLAGS
+  --tenant <code>
+      Tenant to read. Required; a default tenant counts.
+
+  --variant-id <uuid>   (repeatable, or comma-separated)
+      Look up these variants. 1 to 100.
+
+  --sku <sku>   (repeatable, or comma-separated)
+      Look up these variants by SKU. 1 to 100.
+
+  --updated-since <timestamp>
+      ISO 8601. A feed of variants whose warehouse valuation changed at or
+      after this time: any receipt, shipment, transfer, adjustment or cost
+      adjustment, so the cost itself may be unchanged.
+
+        capigo wms system-costs --tenant acme --updated-since 2026-12-01T00:00:00Z
+
+  --cursor <c>
+      Resume the feed from the previous page's meta.next_cursor. Only with
+      --updated-since.
+
+  --limit <n>
+      Feed page size, 1 to 100. The default, 0, lets the server apply 50.
+      Only with --updated-since.
+
+  Give exactly one of --variant-id, --sku and --updated-since.
+
+OUTPUT
+  One row per variant and currency at .data[]:
+
+      { "data": [
+          { "variant_id": "b6121ce2-9e47-4a76-9f75-41ee6a3bd629",
+            "sku": "SKU-A1", "currency": "VND", "system_cost": 125000,
+            "system_cost_denied": false,
+            "updated_at": "2026-12-03T08:15:00Z" } ],
+        "meta": { "tenant": "acme", "tenant_source": "flag",
+                  "limit": 50, "next_cursor": null } }
+
+  system_cost is null with system_cost_denied true when the key's user lacks
+  wms:scope:financial_view at any warehouse that has ever held the variant.
+  That is a permission gap, not a zero cost.
+
+  A variant with no stock value has no row. A lookup that returns fewer rows
+  than you asked for is not an error: compare the variant_id or sku of each
+  row with what you sent.
+
+  meta.limit and meta.next_cursor appear only with --updated-since. A
+  non-null next_cursor means more pages follow: pass it to --cursor. null
+  means the feed is done.
+
+  To poll for later changes, start the next sync with --updated-since set to
+  the last row's updated_at minus a few minutes. Rows are idempotent, so
+  applying one twice is safe. A change to the key user's warehouse
+  permissions re-delivers nothing: after one, resync from an early
+  --updated-since.
+
+  Exit 5 when not exactly one mode is given, a list holds more than 100
+  values, or --cursor or --limit comes without --updated-since.`,
+	Args: cobra.NoArgs,
+	RunE: func(cmd *cobra.Command, _ []string) error {
+		f := &wmsSystemCosts
+		const subject = "wms system-costs"
+		changed := cmd.Flags().Changed
+
+		modes := 0
+		for _, name := range []string{"variant-id", "sku", "updated-since"} {
+			if changed(name) {
+				modes++
+			}
+		}
+		if modes != 1 {
+			failValidation("%s: give exactly one of --variant-id, --sku or --updated-since", subject)
+		}
+
+		q := url.Values{}
+		for _, list := range []struct {
+			flag, param string
+			values      []string
+		}{
+			{"variant-id", "variant_ids", f.variantIDs},
+			{"sku", "skus", f.skus},
+		} {
+			if !changed(list.flag) {
+				continue
+			}
+			values := dedupeCodes(list.values)
+			if len(values) == 0 || len(values) > 100 {
+				failValidation("%s: --%s takes 1 to 100 values (got %d)", subject, list.flag, len(values))
+			}
+			q.Set(list.param, strings.Join(values, ","))
+		}
+		if changed("updated-since") {
+			since := strings.TrimSpace(f.updatedSince)
+			if since == "" {
+				failValidation("%s: --updated-since must not be blank", subject)
+			}
+			q.Set("updated_since", since)
+		} else {
+			for _, name := range []string{"cursor", "limit"} {
+				if changed(name) {
+					failValidation("%s: --%s only works with --updated-since", subject, name)
+				}
+			}
+		}
+		if changed("cursor") {
+			q.Set("cursor", f.cursor)
+		}
+		if changed("limit") {
+			if f.limit < 1 || f.limit > 100 {
+				failValidation("%s: --limit must be 1 to 100 (got %d)", subject, f.limit)
+			}
+			q.Set("limit", strconv.Itoa(f.limit))
+		}
+
+		client, tenant, err := wmsSession(f.tenant, subject)
+		if err != nil {
+			return handleErr(err)
+		}
+		resp, err := client.GetWMSSystemCosts(context.Background(), q, tenant)
+		if err != nil {
+			return handleErr(err)
+		}
+		return writeWMSList(resp, tenant, f.tenant)
+	},
 }
 
 var wmsAvailabilityCheck wmsFlags
@@ -1328,6 +1481,13 @@ func init() {
 	wmsAvailabilityCheckCmd.Flags().StringArrayVar(&wmsAvailabilityCheck.lines, "line", nil, "sku=<sku>,demand=<n>; repeatable")
 	wmsAvailabilityCheckCmd.Flags().StringVar(&wmsAvailabilityCheck.fromJSON, "from-json", "", "path to a JSON file holding the request body (use - for stdin)")
 
+	wmsSystemCostsCmd.Flags().StringVar(&wmsSystemCosts.tenant, "tenant", "", "tenant to read (required)")
+	wmsSystemCostsCmd.Flags().StringSliceVar(&wmsSystemCosts.variantIDs, "variant-id", nil, "variant UUID to look up; repeatable or comma-separated")
+	wmsSystemCostsCmd.Flags().StringSliceVar(&wmsSystemCosts.skus, "sku", nil, "SKU to look up; repeatable or comma-separated")
+	wmsSystemCostsCmd.Flags().StringVar(&wmsSystemCosts.updatedSince, "updated-since", "", "ISO 8601 timestamp; feed of variants revalued at or after it")
+	wmsSystemCostsCmd.Flags().StringVar(&wmsSystemCosts.cursor, "cursor", "", "resume the feed from the previous page's meta.next_cursor")
+	wmsSystemCostsCmd.Flags().IntVar(&wmsSystemCosts.limit, "limit", 0, "feed page size, 1 to 100 (0 = server default)")
+
 	wmsWarehousesCmd.AddCommand(wmsWarehousesListCmd, wmsWarehousesGetCmd)
 	wmsLocationsCmd.AddCommand(wmsLocationsListCmd, wmsLocationsGetCmd)
 	wmsAvailabilityCmd.AddCommand(wmsAvailabilityCheckCmd)
@@ -1336,6 +1496,7 @@ func init() {
 		wmsWarehousesCmd,
 		wmsLocationsCmd,
 		wmsAvailabilityCmd,
+		wmsSystemCostsCmd,
 		wmsInbound.group,
 		wmsOutbound.group,
 		wmsInternalTransfers.group,

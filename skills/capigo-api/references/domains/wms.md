@@ -1,6 +1,7 @@
 # WMS domain relationships
 
-Read this only when reading or writing warehouse data: warehouses, locations, availability, inbound
+Read this only when reading or writing warehouse data: warehouses, locations, availability, system
+costs, inbound
 receipts, outbound shipments, internal transfers, or warehouse transfers. Leaf help is authoritative
 for command flags and output shapes; this document defines what the agent must not get wrong.
 
@@ -107,6 +108,23 @@ cause wrong reports are:
   command. Keep the order you sent and map the answer back; the row does not repeat the SKU.
 - `found: false` means the variant was not found, and its `warehouses` is empty. That is "unknown
   item", not "out of stock everywhere".
+
+## System costs
+
+- `wms system-costs` answers the **company-wide** cost of a variant: total stock value divided by
+  total quantity across all of the tenant's warehouses. It takes no `--warehouse`. Do not present it
+  as one warehouse's cost, nor as the price on a receipt.
+- There is one row per variant **and currency**. A variant held in two currencies has two rows;
+  report both, never add them.
+- `system_cost: null` with `system_cost_denied: true` means the key's user lacks
+  `wms:scope:financial_view` at some warehouse that has held the variant. Say the key may not see
+  the cost. Never report it as zero or as "no cost".
+- A variant with no stock value has **no row**. Match each row's `sku` or `variant_id` back to what
+  you asked for, and name the ones that came back empty instead of dropping them silently.
+- `--updated-since` is a feed. While `meta.next_cursor` is non-null, more pages follow: call again
+  with `--cursor <next_cursor>`. Never report the first page as the full set.
+- `updated_at` moves on any receipt, shipment, transfer or adjustment, even when the cost did not
+  change. A row in the feed means "re-read", not "the cost changed".
 
 ## Lists and counts
 

@@ -9,6 +9,43 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.36.0] — 2026-12-07
+
+### Added
+
+- **`wms system-costs`.** Read the company-wide cost of variants: total stock value divided by total
+  quantity across every warehouse, per currency. Look up by `--sku` or `--variant-id` (up to 100), or
+  follow a change feed with `--updated-since`, `--cursor` and `--limit`. A cost the key may not see
+  is `null` with `system_cost_denied: true`.
+- **Bundled skill: system costs in `references/domains/wms.md`.** How an agent reports denied costs,
+  missing variants, per-currency rows and feed pages.
+- **`tasks list --board-list-id <uuid> --sort position`.** Returns one board list in the order the
+  board shows it, top card first, ties broken by `created_at` (Capigo API 2.13.0). `--sort position`
+  without `--board-list-id`, or with `--scope mine`, `--archived`, `--include-archived`,
+  `--unassigned` or a date range, now exits 5 before the request instead of answering the API's
+  `400 INVALID_SORT_COLUMN`.
+
+### Changed
+
+- **`api/openapi.json` re-synced from the platform.** Adds `GET /wms/system-costs`.
+- **Permission keys use the `<domain>:<permission>` format (Capigo API 3.0.0).** Catalog keys are
+  now `catalog:admin`, `catalog:contributor` and `catalog:view`; the WMS tenant key is `wms:admin`;
+  the 13 warehouse scopes are `wms:scope:<name>`. The API refuses the old underscore and `scope.`
+  spellings. The CLI passes keys through as typed, so only help, examples and the bundled skill
+  change. `api/openapi.json` is synced to 3.0.0.
+- **`tasks list` / `tasks get` help.** `--sort` now lists every column the default list orders by
+  (`created_at`, `updated_at`, `due_date`, `priority`, `position`), and the output examples show the
+  task's `position` field: its place in its board list, `null` for a task on no list and every
+  subtask. The bundled skill gains "Reading a column in board order".
+- **Bundled skill: newest products.** `references/domains/products.md` gains "Finding the newest
+  or recently changed products": `products list` has no sort option, so an agent narrows with
+  `--updated-since`, widens the window until enough rows qualify, and orders by `created_at`
+  locally instead of paging the whole catalogue.
+- **Bundled skill: checking codes.** `references/domains/products.md` gains "Checking codes":
+  `variants lookup` takes up to 100 SKUs and barcodes from a search index and leaves out deleted
+  and orphaned variants; `variants resolve --code` reads one code exactly, takes no positional
+  code, and exits 4 with `E9483` for a retired SKU.
+
 ## [0.35.0] — 2026-11-16
 
 ### Added
