@@ -5513,8 +5513,8 @@
               }
             }
           },
-          "500": {
-            "description": "INTERNAL_ERROR: failed membership lookup, permission RPC or database write; a database failure is not a duplicate or permission denial.",
+          "409": {
+            "description": "CONFLICT: an active membership already exists; its id and scopes remain unchanged.",
             "headers": {
               "X-Server-Time": {
                 "schema": {
@@ -5531,8 +5531,8 @@
               }
             }
           },
-          "409": {
-            "description": "CONFLICT: an active membership already exists; its id and scopes remain unchanged.",
+          "500": {
+            "description": "INTERNAL_ERROR: failed membership lookup, permission RPC or database write; a database failure is not a duplicate or permission denial.",
             "headers": {
               "X-Server-Time": {
                 "schema": {
@@ -10349,8 +10349,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "The file is stored and recorded on the task.",
+          "200": {
+            "description": "Replay: the same Idempotency-Key was applied with the same file — the attachment stored by the earlier attempt, and nothing written.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10364,8 +10364,8 @@
               }
             }
           },
-          "200": {
-            "description": "Replay: the same Idempotency-Key was applied with the same file — the attachment stored by the earlier attempt, and nothing written.",
+          "201": {
+            "description": "The file is stored and recorded on the task.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10730,6 +10730,16 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "Replay: the same Idempotency-Key was applied with the same comment — the comment the earlier attempt wrote, and nothing stored a second time. Multipart bodies only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTaskCommentResponse"
+                }
+              }
+            }
+          },
           "201": {
             "description": "Comment created",
             "headers": {
@@ -10740,16 +10750,6 @@
                 }
               }
             },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicTaskCommentResponse"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Replay: the same Idempotency-Key was applied with the same comment — the comment the earlier attempt wrote, and nothing stored a second time. Multipart bodies only.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14056,8 +14056,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "The item was created.",
+          "200": {
+            "description": "Nothing new was stored: an identical file, a content replace, or a replay of the same Idempotency-Key.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14079,8 +14079,8 @@
               }
             }
           },
-          "200": {
-            "description": "Nothing new was stored: an identical file, a content replace, or a replay of the same Idempotency-Key.",
+          "201": {
+            "description": "The item was created.",
             "content": {
               "application/json": {
                 "schema": {
@@ -21121,6 +21121,16 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "Replay: the same Idempotency-Key was applied with the same comment — the comment the earlier attempt wrote, and nothing stored a second time. Multipart bodies only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTaskCommentResponse"
+                }
+              }
+            }
+          },
           "201": {
             "description": "Comment created",
             "headers": {
@@ -21131,16 +21141,6 @@
                 }
               }
             },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicTaskCommentResponse"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Replay: the same Idempotency-Key was applied with the same comment — the comment the earlier attempt wrote, and nothing stored a second time. Multipart bodies only.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22354,8 +22354,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "The file is stored and recorded on the task.",
+          "200": {
+            "description": "Replay: the same Idempotency-Key was applied with the same file — the attachment stored by the earlier attempt, and nothing written.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22369,8 +22369,8 @@
               }
             }
           },
-          "200": {
-            "description": "Replay: the same Idempotency-Key was applied with the same file — the attachment stored by the earlier attempt, and nothing written.",
+          "201": {
+            "description": "The file is stored and recorded on the task.",
             "content": {
               "application/json": {
                 "schema": {
