@@ -25,8 +25,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- **`api/openapi.json` synced from the unreleased platform branch.** Adds `GET /wms/system-costs`.
-  Taken from vtech-com/capigo#1892 before deploy; re-sync with `make update-spec` after the release.
+- **`api/openapi.json` re-synced from the platform.** Adds `GET /wms/system-costs`.
 - **Permission keys use the `<domain>:<permission>` format (Capigo API 3.0.0).** Catalog keys are
   now `catalog:admin`, `catalog:contributor` and `catalog:view`; the WMS tenant key is `wms:admin`;
   the 13 warehouse scopes are `wms:scope:<name>`. The API refuses the old underscore and `scope.`
