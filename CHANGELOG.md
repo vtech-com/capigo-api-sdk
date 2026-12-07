@@ -9,6 +9,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.36.0] — 2026-12-07
+
 ### Added
 
 - **`wms system-costs`.** Read the company-wide cost of variants: total stock value divided by total
