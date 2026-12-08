@@ -9,6 +9,16 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.36.2] — 2026-12-08
+
+### Fixed
+
+- **`SSL_CERT_FILE` is honored on macOS and Windows.** Go checks certificates through the OS there
+  and ignored the variable, so behind a TLS-intercepting proxy that passes its CA in
+  `SSL_CERT_FILE` (such as a sandboxed agent shell) every command failed with exit 6,
+  "certificate is not trusted", while `curl` worked. The CLI now adds the file's certificates on
+  top of the system trust store, for both API calls and file downloads (#173).
+
 ## [0.36.1] — 2026-12-08
 
 ### Changed

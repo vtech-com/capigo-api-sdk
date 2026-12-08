@@ -190,7 +190,8 @@ of an error message is not.
       required flag, an out-of-range value, or no tenant resolved for a command
       that requires one.
   6   Network error. The API could not be reached, or the connection failed
-      before a response arrived.
+      before a response arrived. "certificate is not trusted" behind a proxy
+      that intercepts TLS: point SSL_CERT_FILE at the proxy's CA file.
   7   Rate limited (HTTP 429).
   8   Conflict (HTTP 409). The server refused the change because of the state
       it found: a server-enforced unique value already exists (a duplicate
