@@ -9,6 +9,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.36.2] — 2026-12-08
+
 ### Fixed
 
 - **`SSL_CERT_FILE` is honored on macOS and Windows.** Go checks certificates through the OS there
