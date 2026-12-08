@@ -70,7 +70,9 @@ Interpret it by exit code and its stdout `error` object:
   `AUTH_MISSING_HEADER` is the first-run case — no key is configured at all, so the CLI never
   reached the API. Nothing about it is transient: do not retry until the user has logged in.
 - Exit `6`: connectivity failed. Diagnose DNS, network access, or the configured API URL; do not
-  mislabel it as an authentication problem or ask the user to log in again.
+  mislabel it as an authentication problem or ask the user to log in again. A message saying the
+  certificate is not trusted, behind a proxy that intercepts TLS, means `SSL_CERT_FILE` must name
+  that proxy's CA file.
 - Any other non-zero exit: read the error object and `capigo help exit-codes` before recommending
   a recovery step.
 

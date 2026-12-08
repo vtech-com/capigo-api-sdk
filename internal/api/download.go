@@ -20,7 +20,7 @@ const downloadTimeout = 2 * time.Minute
 // downloadHTTPClient is a plain HTTP client with no Capigo authentication.
 // The signed URL points at a different host (object storage) that neither
 // expects nor should receive the Capigo API key.
-var downloadHTTPClient = &http.Client{Timeout: downloadTimeout}
+var downloadHTTPClient = &http.Client{Timeout: downloadTimeout, Transport: newTransport()}
 
 // DownloadToFile fetches signedURL and writes it to destPath, verifying the
 // byte count against expectedSize when expectedSize > 0. It writes to a

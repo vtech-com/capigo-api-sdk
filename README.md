@@ -797,7 +797,7 @@ AI agents should branch on exit code, **not** on error message text.
 | `3` | Permission error (403 — tenant mismatch, no role) |
 | `4` | Not found (404) |
 | `5` | Validation error (400) |
-| `6` | Network error — agent should retry |
+| `6` | Network error — agent should retry. On "certificate is not trusted" behind a TLS-intercepting proxy, set `SSL_CERT_FILE` to the proxy's CA file |
 | `7` | Rate limit (429) — agent should back off |
 | `8` | Conflict (409) — resource already exists or state conflict |
 
