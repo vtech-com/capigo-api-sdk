@@ -229,7 +229,7 @@ domain reference after reading leaf help:
   revoking access: tenant permission keys (`capigo members permissions`), warehouse memberships and
   scopes (`capigo wms warehouses members`), and the catalog (`capigo permissions list`).
 
-For product creation, for any write to `properties` or a property definition, and for adding or
+For product creation, for any write to `properties`, a property definition, or a VAT policy, and for adding or
 removing a catalog tag, read `products.md` after the leaf help; read it too before finding the
 newest or recently changed products, which the list cannot sort, and before checking SKUs or
 barcodes, where `variants lookup` and `variants resolve` differ. For task or subtask

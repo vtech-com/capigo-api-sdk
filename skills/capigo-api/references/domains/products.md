@@ -37,13 +37,23 @@ the agent must preserve.
 
 ## VAT policies
 
-A VAT policy is a named rate in percent (`capigo vat-policies list`). A product points at one with
-`--vat-policy-id`; a product with none takes its type's policy (`product-types ... --vat-policy-id`).
-The product's `vat_rate` is read-only and follows from that, so never send it. Resolve the id from
-`vat-policies list`; do not invent one. `--clear-vat-policy` on `products update` and
-`product-types update` removes the policy, and `product-types replace` keeps the current one unless
-`--vat-policy-id` or `--no-vat-policy` is given. A policy a live product or type still uses cannot
-be deleted (exit 8).
+A VAT policy is a named rate in percent (`capigo vat-policies list`). The catalog stores the rate
+only — it calculates no tax and applies no rounding (tax calculation belongs to selling systems).
+
+- **Resolution hierarchy.** Product > product type > none. A product points at a policy with
+  `--vat-policy-id`; a product with none takes its type's policy
+  (`product-types ... --vat-policy-id`). Neither having a policy resolves to `vat_rate: null`, never
+  `0` — a `0%` policy reads `0` and is distinct from unset (`null`).
+- **Read-only resolved rate & variant inheritance.** `vat_rate` is computed by the system, so never
+  send it on writes. Variants have no separate VAT policy and inherit their product's `vat_rate`
+  (returned on variant reads next to price).
+- **Assigning and clearing.** Resolve the id from `capigo vat-policies list`; do not invent one.
+  `--clear-vat-policy` on `products update` and `product-types update` removes the policy, and
+  `product-types replace` keeps the current one unless `--vat-policy-id` or `--no-vat-policy` is
+  given.
+- **Policy edits and deletes.** Changing a policy's rate updates `vat_rate` on every product (and
+  its variants) resolving through it; tell the user that reach before changing a rate. A policy a
+  live product or type still uses cannot be deleted (exit 8).
 
 ## Properties
 
