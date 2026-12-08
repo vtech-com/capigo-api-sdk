@@ -9,6 +9,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.36.1] — 2026-12-08
+
 ### Changed
 
 - **Bundled skill VAT policy guidance.** `skills/capigo-api/references/domains/products.md` now
