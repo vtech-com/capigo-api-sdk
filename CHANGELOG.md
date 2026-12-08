@@ -9,6 +9,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.36.1] — 2026-12-08
+
+### Changed
+
+- **Bundled skill VAT policy guidance.** `skills/capigo-api/references/domains/products.md` now
+  documents VAT resolution order (`product > product_type > none`, `null` vs `0%`), variant
+  inheritance, catalog-only rate storage (no tax calculation), and tenant-wide reach of rate edits.
+
 ## [0.36.0] — 2026-12-07
 
 ### Added
