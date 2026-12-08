@@ -55,7 +55,7 @@ func NewClient(baseURL, apiKey string) (*Client, error) {
 		return nil, fmt.Errorf("base URL must use HTTPS (got %q)", baseURL)
 	}
 	return &Client{
-		http:    &http.Client{Timeout: 30 * time.Second},
+		http:    &http.Client{Timeout: 30 * time.Second, Transport: newTransport()},
 		baseURL: strings.TrimRight(baseURL, "/"),
 		apiKey:  apiKey,
 	}, nil
