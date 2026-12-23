@@ -280,7 +280,10 @@ def check_local_samples(cli, env, key):
             # CAPIGO_NO_CONFIG: at 1 every auth and config command is refused.
             run_env = {k: v for k, v in env.items()
                        if k not in ("CAPIGO_API_KEY", "CAPIGO_NO_CONFIG")}
+            # os.UserHomeDir reads USERPROFILE on Windows, not HOME: set both, or
+            # auth logout clears the operator's real ~/.capigo/config.json there.
             run_env["HOME"] = home
+            run_env["USERPROFILE"] = home
         run = subprocess.run([cli] + cmd, capture_output=True, text=True, env=run_env)
         try:
             doc = json.loads(run.stdout)

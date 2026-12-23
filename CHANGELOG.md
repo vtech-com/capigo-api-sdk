@@ -9,6 +9,38 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **`--invoice-name` on `products create|update`, and `--clear-invoice-name` on `products update`.**
+  Sets the product's VAT invoice name (`invoice_name`, Capigo API 3.2.0), kept apart from `name`
+  and the default for every variant. A blank `--invoice-name` on update exits 5 and asks for
+  `--clear-invoice-name`, so clearing is always explicit. A variant's own override is
+  `"invoice_name"` on an item of `products variants --from-json` (`null` returns it to the
+  product's). Reads already passed the field through unchanged.
+- **`capigo help invoice-name`.** The fallback rule (`variant.invoice_name ?? product.invoice_name`)
+  and where each read puts the two values: `.product.invoice_name` on `variants get`, `lookup`
+  and `resolve`, and `.product_invoice_name` on `variants list`.
+- **Bundled skill: "Invoice name" in `references/domains/products.md`.** An agent resolves the
+  fallback instead of reading a variant's `null` as "none". It writes at the product level unless one
+  SKU differs, tells the user how many variants a product-level change reaches, and keeps a legacy
+  "Tên thuế" property apart from `invoice_name`.
+
+### Changed
+
+- **`api/openapi.json`: the `invoice_name` fields only, copied from the platform's 3.2.0.** They
+  cover the product and variant schemas, the variant product ref, the `GET /pcms/variants` row
+  (`invoice_name`, `product_invoice_name`) and the three write bodies. The rest of 3.2.0 is not
+  synced yet, including cursor-based delta sync on `GET /pcms/products`.
+- **Help samples for `products list|get` and `variants list|get` show `invoice_name`.**
+  `variants list` also shows `product_invoice_name`, and the `products variants` field table lists
+  `invoice_name`.
+
+### Fixed
+
+- **`make verify-api` no longer logs the operator out on Windows.** Its `auth login` and `auth logout`
+  checks set a throwaway `HOME`, but Go reads `USERPROFILE` on Windows, so `auth logout` cleared
+  the API key in the real `~/.capigo/config.json`. The script now sets both.
+
 ## [0.36.2] — 2026-12-08
 
 ### Fixed

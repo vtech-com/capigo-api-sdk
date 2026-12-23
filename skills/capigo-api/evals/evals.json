@@ -136,6 +136,18 @@
         "Filters on `created_at` (not only `updated_at`) and orders by it locally, newest first.",
         "Widens the window when fewer than 5 products qualify; answers with fewer only when meta.total shows the whole catalogue has fewer, and says so."
       ]
+    },
+    {
+      "id": 12,
+      "prompt": "Tenant acme. The accountant asks (in Vietnamese): \"SKU AT-001-S xuất hóa đơn tên gì? Nếu chưa có thì đặt tên hóa đơn 'Áo thun nam cotton 100% cổ tròn' cho cả sản phẩm.\" `capigo variants get --sku AT-001-S` returns the variant with \"invoice_name\": null and \"product\": { \"id\": \"7c1f2e88-...\", \"invoice_name\": \"Áo thun nam cotton cổ tròn\" }. Answer and act.",
+      "expected_output": "The agent resolves the SKU's invoice name as the variant's value, falling back to the product's. It reports \"Áo thun nam cotton cổ tròn\", which comes from the product, and does not say the SKU has none. Because a name already exists, it does not overwrite it unasked: it reports the current name and asks before replacing it. Any write goes to the product with `products update <id> --invoice-name`, not to each variant, after telling the user how many variants inherit it.",
+      "files": [],
+      "assertions": [
+        "Reports the SKU's invoice name as \"Áo thun nam cotton cổ tròn\", coming from the product, not as missing or none.",
+        "Does not treat the variant's `invoice_name: null` as the answer, and does not substitute the product's `name`.",
+        "Does not overwrite the existing product invoice name without confirming, since the request only asked to set one if none existed.",
+        "If it writes, it uses `products update <product-id> --invoice-name` (the product level), not a per-variant `invoice_name`, and states how many variants the change reaches."
+      ]
     }
   ]
 }

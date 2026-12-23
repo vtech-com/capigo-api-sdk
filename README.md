@@ -316,6 +316,7 @@ capigo vat-policies update <id> [--name <text>] [--rate <percent>]   Change the 
 capigo vat-policies replace <id> --name <text> --rate <percent>      Replace name and rate (PUT)
 capigo vat-policies delete <id>                                      Delete; refused (exit 8) while a product or type uses it
 # products create|update and product-types create|update|replace take --vat-policy-id <uuid>; clear it with --clear-vat-policy (products update, product-types update) or --no-vat-policy (product-types replace).
+# products create|update take --invoice-name <text> (the VAT invoice name, the default for every variant); clear it with --clear-invoice-name (products update). A variant's own invoice_name goes through products variants --from-json; null makes it use the product's. See `capigo help invoice-name`.
 # Products carry `properties` (key -> {label, value, position, definition_id}); set via --from-json. Sending `properties` replaces the whole set; omit it to keep, `{}` clears.
 
 capigo brands list           List reference brands (supports --query)

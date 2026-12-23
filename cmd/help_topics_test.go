@@ -15,6 +15,7 @@ var helpTopicNames = []string{
 	"output",
 	"exit-codes",
 	"soft-delete",
+	"invoice-name",
 	"versioning",
 }
 
