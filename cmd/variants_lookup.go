@@ -103,6 +103,10 @@ OUTPUT
                   "not_found": { "skus": ["SKU-B1"], "barcodes": [] } },
         "meta": { "tenant": "acme", "tenant_source": "flag" } }
 
+  Each item of variants[] is the full record variants get returns, product
+  included: a variant's "invoice_name" of null means it uses
+  "product": { "invoice_name": ... }. See capigo help invoice-name.
+
   Exit 5 when no code is given or there are more than 100.`,
 	Args: cobra.NoArgs,
 	RunE: func(_ *cobra.Command, _ []string) error {
@@ -207,7 +211,11 @@ OUTPUT
 
       { "data": { "variant": { "id": "…", "sku": "SKU-A1", "barcode": "8930000000011" },
                   "matched_by": "barcode" },
-        "meta": { "tenant": "acme", "tenant_source": "flag" } }`,
+        "meta": { "tenant": "acme", "tenant_source": "flag" } }
+
+  .data.variant is the full record variants get returns, product included:
+  its "invoice_name" of null means it uses "product": { "invoice_name": ... }.
+  See capigo help invoice-name.`,
 	Args: cobra.NoArgs,
 	RunE: func(_ *cobra.Command, _ []string) error {
 		ctx := context.Background()

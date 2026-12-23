@@ -55,6 +55,44 @@ only — it calculates no tax and applies no rounding (tax calculation belongs t
   its variants) resolving through it; tell the user that reach before changing a rate. A policy a
   live product or type still uses cannot be deleted (exit 8).
 
+## Invoice name
+
+`invoice_name` is the name printed on a VAT invoice ("tên hóa đơn", "tên xuất hóa đơn").
+It is long and follows import paperwork, so it is kept apart from `name`, the internal name. It
+has two levels: the product's `invoice_name` is the default for all its variants, and a variant's
+`invoice_name` is an override for one SKU. Either is `null` when not set. `capigo help
+invoice-name` lists where every read puts the two values.
+
+- **Always resolve, never read one level alone.** A SKU's invoice name is the variant's
+  `invoice_name` when set, otherwise the product's. The API returns each level as stored, never
+  merged, so a variant's `null` means "uses the product's", not "none". Every variant read carries
+  both values (`.product.invoice_name` on `variants get`/`lookup`/`resolve`, `.product_invoice_name`
+  on `variants list`, the top-level `.invoice_name` beside `.variants[]` on `products get`). Report
+  the resolved name and which level it came from. Say "none set" only when both are `null`, and
+  never substitute `name` for a missing invoice name.
+- **Write at the right level.** When the name applies to the whole product, set it on the product:
+  `products update <id> --invoice-name "<text>"`, or `--invoice-name` on `products create`. Give a
+  variant its own value only when that SKU's name differs, as `"invoice_name"` on an item of
+  `products variants --from-json`. Do not copy the product's value into each variant: a copy stops
+  following the product, so a later fix to the product's name silently misses those SKUs. To return
+  a variant to the product's name, send `"invoice_name": null` on its item.
+- **Tell the user the reach.** Changing or clearing the product's value changes the invoice name of
+  every variant that has none of its own. Before such a change, read the product and count those
+  variants. `--clear-invoice-name` leaves each of them with no invoice name at all.
+- **Writing it never touches `name`, and the reverse holds too.** Values are trimmed and capped at 500
+  characters (more is exit 5, nothing written). A blank value stores `null`; on `products update`
+  the CLI refuses a blank `--invoice-name` and asks for `--clear-invoice-name`, so clearing is
+  always explicit. After the write, report `.data.invoice_name` (and the variant's, if set) as
+  returned.
+- **Not a property, not VAT.** Some tenants kept the invoice name in a free product property, such
+  as one labelled "Tên thuế". That property is not `invoice_name`, and selling systems do not read
+  it as one. When asked for a product's invoice name, read `invoice_name`. When a user says "tên
+  thuế", they usually mean the invoice name: answer with `invoice_name`, and if a "Tên thuế"
+  property also exists, report it separately as a different, older field. If `invoice_name` is
+  `null` and such a property exists, mention the property's value as a hint. Do not copy or move it into
+  `invoice_name` unless the user asks. `invoice_name` is also unrelated to the VAT rate
+  (`vat_rate`, see [VAT policies](#vat-policies)).
+
 ## Properties
 
 `properties` holds a product's named attributes — origin, voltage, material — as a map from key

@@ -1743,6 +1743,11 @@
             "nullable": true,
             "description": "Code carried over from a legacy system (e.g. ERP migration)."
           },
+          "invoice_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "The variant's own name for the VAT invoice; `null` means it uses its product's `invoice_name`. A SKU's invoice name is the variant's `invoice_name` when set, otherwise its product's `invoice_name`; when both are `null` none is set. Each level is returned as stored, never merged."
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -1808,6 +1813,11 @@
           "slug": {
             "type": "string",
             "example": "ao-thun-nam-001"
+          },
+          "invoice_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "The parent product's own invoice name; `null` when not set. The fallback for a variant whose `invoice_name` is `null`."
           },
           "aliases": {
             "type": "array",
@@ -1996,6 +2006,11 @@
           "name": {
             "type": "string",
             "example": "Áo thun nam"
+          },
+          "invoice_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Product name for the VAT invoice; `null` when not set. Separate from `name`, which stays the internal name. The default for every variant of the product: a variant with its own `invoice_name` overrides it. A SKU's invoice name is the variant's `invoice_name` when set, otherwise its product's `invoice_name`; when both are `null` none is set. Each level is returned as stored, never merged."
           },
           "slug": {
             "type": "string",
@@ -13370,6 +13385,12 @@
                     "type": "string",
                     "maxLength": 500
                   },
+                  "invoice_name": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "nullable": true,
+                    "description": "Product name for the VAT invoice, the default for its variants. Surrounding spaces are trimmed; a blank value is stored as `null`. Omitted leaves it unchanged on update; `null` clears it. Never changes `name`."
+                  },
                   "description": {
                     "type": "string",
                     "maxLength": 10000,
@@ -13535,6 +13556,12 @@
                           "nullable": true,
                           "description": "Code carried over from a legacy system (e.g. ERP migration). Optional."
                         },
+                        "invoice_name": {
+                          "type": "string",
+                          "maxLength": 500,
+                          "nullable": true,
+                          "description": "The variant's own VAT invoice name. Trimmed; blank or `null` means it uses the product's. Optional."
+                        },
                         "extra_data": {
                           "type": "object",
                           "nullable": true,
@@ -13687,6 +13714,12 @@
                   "name": {
                     "type": "string",
                     "maxLength": 500
+                  },
+                  "invoice_name": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "nullable": true,
+                    "description": "Product name for the VAT invoice, the default for its variants. Surrounding spaces are trimmed; a blank value is stored as `null`. Omitted leaves it unchanged on update; `null` clears it. Never changes `name`."
                   },
                   "description": {
                     "type": "string",
@@ -14688,6 +14721,12 @@
                       "type": "string",
                       "nullable": true,
                       "description": "Code carried over from a legacy system (e.g. ERP migration). Optional."
+                    },
+                    "invoice_name": {
+                      "type": "string",
+                      "maxLength": 500,
+                      "nullable": true,
+                      "description": "The variant's own VAT invoice name. Trimmed; a blank value is stored as `null`. Omitted leaves it unchanged; `null` clears it, so the variant uses its product's again. Never changes `name`."
                     },
                     "status": {
                       "type": "string",
@@ -16669,6 +16708,16 @@
                             "type": "number",
                             "nullable": true,
                             "description": "The parent product's VAT rate in percent; `null` when the product has none. A 0% policy reads `0`. A rate change moves the parent product's `updated_at`, not the variant's; detect rate changes from the product."
+                          },
+                          "invoice_name": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "The variant's own VAT invoice name; `null` means it uses its product's. The SKU's invoice name is `invoice_name ?? product_invoice_name`."
+                          },
+                          "product_invoice_name": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "The parent product's VAT invoice name, the default for its variants; `null` when the product has none. A change moves the parent product's `updated_at`, not the variant's."
                           },
                           "status": {
                             "type": "string",

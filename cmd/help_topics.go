@@ -255,6 +255,54 @@ SEE ALSO
   capigo help output   the envelope, and which stream carries what`,
 }
 
+var invoiceNameTopicCmd = &cobra.Command{
+	Use:   "invoice-name",
+	Short: "A SKU's VAT invoice name: product default, variant override",
+	Long: `The name printed on a VAT invoice, kept apart from the product's name.
+
+TWO LEVELS
+  A product's invoice_name is the default for every variant it has. A variant's
+  invoice_name is an override, set only when that SKU needs a different name.
+  Either is a string of at most 500 characters, or null when not set.
+
+  A SKU's invoice name is the variant's invoice_name when set, otherwise its
+  product's invoice_name. When both are null, the SKU has none.
+
+  Each level is returned as stored, never merged. A variant whose invoice_name
+  is null is not a SKU without an invoice name; it uses its product's.
+
+WHERE EACH READ PUTS THEM
+  Every read that returns a variant also returns its product's value, so the
+  rule above never needs a second call:
+
+      products list, products get   .invoice_name            the product's
+                                    .variants[].invoice_name  each variant's own
+      variants get, lookup, resolve .invoice_name            the variant's own
+                                    .product.invoice_name     its product's
+      variants list                 .invoice_name            the variant's own
+                                    .product_invoice_name     its product's
+
+WRITING
+  Product:  products create --invoice-name <text>
+            products update <id> --invoice-name <text>
+            products update <id> --clear-invoice-name
+  Variant:  "invoice_name" on an item of products variants --from-json, or on
+            an item of "variants" in products create --from-json.
+
+  Surrounding spaces are trimmed, and a blank value is stored as null. On an
+  update, an omitted invoice_name keeps what is stored and null clears it.
+  Clearing a variant's value makes it use its product's again. Writing
+  invoice_name never changes name. Over 500 characters, or a value that is
+  not a string, is refused with exit 5 and nothing is written.
+
+  A product property is a different field. A property that holds an invoice
+  name, such as one labelled "Tên thuế", is not read as invoice_name.
+
+SEE ALSO
+  capigo products get --help       a product and its variants
+  capigo products variants --help  writing a variant's own value`,
+}
+
 var versioningTopicCmd = &cobra.Command{
 	Use:   "versioning",
 	Short: "How this CLI relates to the API it calls",
@@ -291,6 +339,7 @@ func init() {
 		outputTopicCmd,
 		exitCodesTopicCmd,
 		softDeleteTopicCmd,
+		invoiceNameTopicCmd,
 		versioningTopicCmd,
 	)
 }

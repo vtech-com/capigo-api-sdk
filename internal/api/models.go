@@ -277,6 +277,8 @@ type CreateProductVariantItem struct {
 	Price   *float64 `json:"price,omitempty"`
 	Option1 *string  `json:"option1,omitempty"`
 	Option2 *string  `json:"option2,omitempty"`
+	// InvoiceName is the variant's own VAT invoice name; omitted, it uses the product's.
+	InvoiceName *string `json:"invoice_name,omitempty"`
 }
 
 // CreateProductRequest is the body for POST /pcms/products.
@@ -295,6 +297,7 @@ type CreateProductRequest struct {
 	Barcode       *string                    `json:"barcode,omitempty"`
 	Price         *float64                   `json:"price,omitempty"`
 	VATPolicyID   *string                    `json:"vat_policy_id,omitempty"`
+	InvoiceName   *string                    `json:"invoice_name,omitempty"`
 	Aliases       []string                   `json:"aliases,omitempty"`
 	Tags          []string                   `json:"tags,omitempty"`
 	Options       []CreateProductOptionItem  `json:"options,omitempty"`
@@ -316,6 +319,8 @@ type UpdateProductRequest struct {
 	Aliases       []string `json:"aliases,omitempty"`
 	// VATPolicyID is omitted to keep the policy; set it to JSON null to clear.
 	VATPolicyID json.RawMessage `json:"vat_policy_id,omitempty"`
+	// InvoiceName is omitted to keep the name; set it to JSON null to clear.
+	InvoiceName json.RawMessage `json:"invoice_name,omitempty"`
 }
 
 // UpsertVariantItem is one element of the PUT /pcms/products/{id}/variants array.
@@ -335,6 +340,9 @@ type UpsertVariantItem struct {
 	LegacyCode       *string        `json:"legacy_code,omitempty"`
 	Status           *string        `json:"status,omitempty"`
 	ExtraData        map[string]any `json:"extra_data,omitempty"`
+	// InvoiceName is omitted to keep the variant's own name; JSON null clears it,
+	// so the variant uses its product's invoice_name again.
+	InvoiceName json.RawMessage `json:"invoice_name,omitempty"`
 }
 
 // CreateBrandRequest is the body for POST /pcms/brands.

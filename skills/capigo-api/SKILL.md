@@ -10,7 +10,8 @@ description: >
   itself, and in whatever language they ask: "create a task and assign it to someone",
   "give Lan inbound access to the Hanoi warehouse", "what's on the board this week",
   "read or post comments on that task", "list products", "look up this SKU or barcode", "set
-  this product's origin or voltage", "tag this product Hè", "products tagged Sale",
+  this product's origin or voltage", "what is this SKU's invoice name (tên hóa đơn)",
+  "tag this product Hè", "products tagged Sale",
   "how many brands do we have", "tag this task urgent",
   "tasks labelled X", "plan an inbound receipt for this PO", "which warehouse can cover this
   order". Also the reference for how the CLI itself works: detecting the install, logging in,
@@ -219,7 +220,8 @@ domain reference after reading leaf help:
 
 - [`references/domains/products.md`](./references/domains/products.md) for products, variants,
   product references, product properties (`capigo property-definitions`), VAT policies
-  (`capigo vat-policies`, `--vat-policy-id`), and catalog tags
+  (`capigo vat-policies`, `--vat-policy-id`), invoice names (`invoice_name`, product default and
+  variant override), and catalog tags
   (`products tags`, `variants tags`, `capigo tags list`);
 - [`references/domains/tasks.md`](./references/domains/tasks.md) for tasks, assignees, subtasks,
   comments and mentions, and labels (`--label`, `capigo labels list`);
@@ -231,7 +233,8 @@ domain reference after reading leaf help:
   revoking access: tenant permission keys (`capigo members permissions`), warehouse memberships and
   scopes (`capigo wms warehouses members`), and the catalog (`capigo permissions list`).
 
-For product creation, for any write to `properties`, a property definition, or a VAT policy, and for adding or
+For product creation, for any write to `properties`, a property definition, a VAT policy, or an
+`invoice_name`, for reporting a SKU's invoice name, and for adding or
 removing a catalog tag, read `products.md` after the leaf help; read it too before finding the
 newest or recently changed products, which the list cannot sort, and before checking SKUs or
 barcodes, where `variants lookup` and `variants resolve` differ. For task or subtask

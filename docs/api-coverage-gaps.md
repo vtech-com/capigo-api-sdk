@@ -129,6 +129,23 @@ Not in the product-properties PR (#123); the owner decided to take them later. P
 - **Inbound line `unit_cost`** is now documented as in the warehouse currency and feeding
   weighted-average cost on VERIFIED. Doc-only; help text not updated.
 
+## Deferred from the invoice-name spec patch (2026-12-23)
+
+`api/openapi.json` took only the `invoice_name` and `product_invoice_name` nodes from the
+platform's 3.2.0, and stays labelled 3.0.0. `invoice_name` is covered for reads and writes. Still
+to sync:
+
+- **Cursor delta sync on `GET /pcms/products` (breaks the CLI today).** `updated_since` now pages by
+  `cursor` (`meta.next_cursor`) and refuses `page`, `q`, `tags` and the id filters
+  (`400 INVALID_QUERY_PARAMS`). `products list --updated-since <t> --all` always sends `page`, so
+  against production it fails with "page cannot be combined with updated_since" (verified
+  2026-12-23). The help and the skill's "newest products" recipe still describe the old model.
+- **`GET /pcms/variants/resolve` matches a variant public code** (`matched_by: variant_code`).
+- **Variant `sku` is now required and never null** in `PublicProductVariantResponse`. On a
+  `PUT .../variants` update item, a null or blank `sku` is refused.
+- **`qty_approved` on warehouse-transfer lines**, and a documented `400` for a non-UUID id on
+  `GET /members/{id}` and `GET /mission/boards/{id}`.
+
 ## Deferred from the VAT-policy spec re-sync (2026-11-03)
 
 `/pcms/vat-policies*` and `vat_policy_id` on products and product types are covered. Not wrapped:

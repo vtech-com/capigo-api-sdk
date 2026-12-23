@@ -112,6 +112,8 @@ OUTPUT
             "product_id": "7c1f2e88-3a4b-4c5d-9e6f-1a2b3c4d5e6f",
             "manufacturer_code": null, "legacy_code": null,
             "status": "active", "extra_data": null, "media": [],
+            "invoice_name": null,
+            "product_invoice_name": "Áo thun nam cotton 100% cổ tròn",
             "own_tags": [], "inherited_tags": [ { "name": "Hè", "color": "sky" } ] }
         ],
         "meta": {
@@ -123,6 +125,11 @@ OUTPUT
 
   Read meta.total rather than counting .data[]: a page never holds more than
   --limit, so a full count needs meta, not arithmetic.
+
+  invoice_name is the variant's own VAT invoice name and product_invoice_name
+  its product's. The SKU's invoice name is invoice_name when set, otherwise
+  product_invoice_name; null in invoice_name alone is not "none". See
+  capigo help invoice-name.
 
   meta.tenant is the tenant this call actually ran against, and
   meta.tenant_source says whether that came from the flag, from CAPIGO_TENANT,
@@ -222,10 +229,12 @@ OUTPUT
           "extra_data": { "seeded_from": "pcms" },
           "media": [],
           "variant_type": "manual",
+          "invoice_name": null,
           "own_tags": [ { "name": "Size lẻ", "color": "lime" } ],
           "inherited_tags": [ { "name": "Hè", "color": "sky" } ],
           "product": { "id": "7c1f2e88-0a3d-4f21-9b77-5c1e2a4d9f10",
                        "name": "Áo thun basic", "slug": "ao-thun-basic",
+                       "invoice_name": "Áo thun nam cotton 100% cổ tròn",
                        "aliases": ["VVD013"],
                        "tags": [ { "name": "Hè", "color": "sky" } ] },
           "created_at": "2026-06-01T08:00:00Z",
@@ -244,9 +253,13 @@ OUTPUT
   product's, read now. A tag carried both ways is listed as inherited only.
   Change own tags with variants tags add|remove.
 
-  product names the variant's parent — id, name, slug, aliases, tags — so a
-  lookup by sku reaches the product without a second call. The rows of
-  variants list carry a bare product_id instead.
+  product names the variant's parent — id, name, slug, invoice_name, aliases,
+  tags — so a lookup by sku reaches the product without a second call. The
+  rows of variants list carry a bare product_id instead.
+
+  invoice_name is the variant's own VAT invoice name; null means the SKU uses
+  product.invoice_name, not that it has none. Above, the SKU's invoice name
+  is "Áo thun nam cotton 100% cổ tròn". See capigo help invoice-name.
 
   A single-item read carries no pagination meta; there is nothing to page.
 

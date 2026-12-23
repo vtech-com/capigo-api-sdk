@@ -152,6 +152,7 @@ OUTPUT
             "description": "Cotton 100%, form rộng",
             "status": "ACTIVE",
             "currency": "VND",
+            "invoice_name": "Áo thun nam cotton 100% cổ tròn",
             "aliases": ["VVD013"],
             "tags": [ { "name": "Hè", "color": "sky" } ],
             "is_deleted": false,
@@ -434,6 +435,7 @@ OUTPUT
           "id": "7c1f2e88-0a3d-4f21-9b77-5c1e2a4d9f10",
           "name": "Áo thun basic", "slug": "ao-thun-basic",
           "description": null, "status": "ACTIVE", "currency": "VND",
+          "invoice_name": "Áo thun nam cotton 100% cổ tròn",
           "aliases": ["VVD013"], "is_deleted": false,
           "tags": [ { "name": "Hè", "color": "sky" } ],
           "created_at": "...", "updated_at": "...",
@@ -456,6 +458,12 @@ OUTPUT
 
   A variant created before the two-axis cap may still carry an option3 value,
   and reads return it. Writes do not accept it.
+
+  invoice_name is the name printed on a VAT invoice, kept apart from name;
+  null when not set. It is the default for every variant. Each item of
+  variants[] carries its own invoice_name, an override, where null means the
+  variant uses the product's — not that it has none. See
+  capigo help invoice-name.
 
   A single-item read carries no pagination meta; there is nothing to page.
 
@@ -509,6 +517,7 @@ var (
 	productCreateProductTypeID string
 	productCreateUnitID        string
 	productCreateVATPolicyID   string
+	productCreateInvoiceName   string
 	productCreateAliases       []string
 	productCreateTags          []string
 	productCreateFromJSON      string
@@ -534,6 +543,7 @@ USAGE
                          [--status <status>]
                          [--brand-id <uuid>] [--category-id <uuid>]
                          [--product-type-id <uuid>] [--vat-policy-id <uuid>]
+                         [--invoice-name <text>]
                          [--aliases <text>]... [--tags <text>]...
   capigo products create --tenant <code> --from-json <path|->
 
@@ -572,6 +582,15 @@ FLAGS
       The product's own VAT policy; without one the product type's policy
       applies. Optional. Resolve it with capigo vat-policies list.
 
+  --invoice-name <text>
+      The name printed on a VAT invoice, at most 500 characters. Optional; the
+      product's name is not used in its place. It is the default for every
+      variant, including the default one, whose own invoice_name stays null.
+      See capigo help invoice-name.
+
+        capigo products create --tenant acme --name "Áo thun basic" \
+          --unit-id 7c1f2e88-... --invoice-name "Áo thun nam cotton 100% cổ tròn"
+
   --aliases <text>
       Alternative names and product codes. Repeatable: --aliases foo --aliases
       bar. Matched by the search in products list. Not enforced unique — the
@@ -595,7 +614,9 @@ FLAGS
           { "name": "Blue T-Shirt", "sku": "SKU-001", "price": 299000,
             "status": "DRAFT", "aliases": ["BT-001"], "tags": ["Summer"] }
 
-      A variant in "variants" may carry "tags" too: its own tag names.
+      A variant in "variants" may carry "tags" too: its own tag names. It may
+      also carry "invoice_name", its own invoice name; left out, the variant
+      uses the product's "invoice_name".
 
       Body with options and variants. If options is present, variants is
       REQUIRED: the backend does not generate the cartesian matrix from
@@ -711,6 +732,9 @@ OUTPUT
 			if productCreateVATPolicyID != "" {
 				req.VATPolicyID = &productCreateVATPolicyID
 			}
+			if productCreateInvoiceName != "" {
+				req.InvoiceName = &productCreateInvoiceName
+			}
 			if len(productCreateAliases) > 0 {
 				req.Aliases = productCreateAliases
 			}
@@ -741,20 +765,22 @@ OUTPUT
 // --------------------------------------------------------------------------
 
 var (
-	productUpdateTenant         string
-	productUpdateName           string
-	productUpdateDescription    string
-	productUpdateStatus         string
-	productUpdateCurrency       string
-	productUpdateBrandID        string
-	productUpdateCategoryID     string
-	productUpdateProductTypeID  string
-	productUpdateUnitID         string
-	productUpdateVATPolicyID    string
-	productUpdateClearVATPolicy bool
-	productUpdateAliases        []string
-	productUpdateTags           []string
-	productUpdateFromJSON       string
+	productUpdateTenant           string
+	productUpdateName             string
+	productUpdateDescription      string
+	productUpdateStatus           string
+	productUpdateCurrency         string
+	productUpdateBrandID          string
+	productUpdateCategoryID       string
+	productUpdateProductTypeID    string
+	productUpdateUnitID           string
+	productUpdateVATPolicyID      string
+	productUpdateClearVATPolicy   bool
+	productUpdateInvoiceName      string
+	productUpdateClearInvoiceName bool
+	productUpdateAliases          []string
+	productUpdateTags             []string
+	productUpdateFromJSON         string
 )
 
 var productsUpdateCmd = &cobra.Command{
@@ -764,8 +790,8 @@ var productsUpdateCmd = &cobra.Command{
 
 PURPOSE
   Change a product's metadata: name, description, status, currency, brand,
-  category, product type, unit, aliases. Archiving a product is a status
-  change: --status ARCHIVED.
+  category, product type, unit, VAT policy, invoice name, aliases. Archiving a
+  product is a status change: --status ARCHIVED.
 
   Tags are not written here. An update carrying "tags", whatever the list
   holds, is refused (E9474, exit 5) and changes nothing. Use
@@ -780,6 +806,7 @@ USAGE
                          [--brand-id <uuid>] [--category-id <uuid>]
                          [--product-type-id <uuid>] [--unit-id <uuid>]
                          [--vat-policy-id <uuid> | --clear-vat-policy]
+                         [--invoice-name <text> | --clear-invoice-name]
                          [--aliases <text>]...
   capigo products update <id> --tenant <code> --from-json <path|->
 
@@ -807,6 +834,20 @@ FLAGS
   --clear-vat-policy
       Set vat_policy_id to null: the product has no policy of its own and its
       type's policy applies.
+
+  --invoice-name <text>
+      The name printed on a VAT invoice, at most 500 characters. It is the
+      default for every variant without one of its own, so changing it changes
+      the invoice name of each of those SKUs. name is not changed. A blank value
+      exits 5; use --clear-invoice-name. Mutually exclusive with
+      --clear-invoice-name. See capigo help invoice-name.
+
+        capigo products update 8f2a1c07-... --tenant acme \
+          --invoice-name "Áo thun nam cotton 100% cổ tròn"
+
+  --clear-invoice-name
+      Set invoice_name to null. A variant with its own invoice_name keeps it;
+      every other variant is left with none.
 
   --aliases <text>
       Repeatable, and REPLACES the whole array rather than appending to it.
@@ -884,7 +925,8 @@ OUTPUT
 		if productUpdateFromJSON != "" {
 			// Check that no individual field flags were also set.
 			individualFlags := []string{"name", "description", "status", "currency",
-				"brand-id", "category-id", "product-type-id", "unit-id", "aliases", "vat-policy-id", "clear-vat-policy"}
+				"brand-id", "category-id", "product-type-id", "unit-id", "aliases", "vat-policy-id", "clear-vat-policy",
+				"invoice-name", "clear-invoice-name"}
 			for _, f := range individualFlags {
 				if cmd.Flags().Changed(f) {
 					failValidation("--from-json and --%s are mutually exclusive; use one or the other", f)
@@ -940,6 +982,21 @@ OUTPUT
 			} else if productUpdateVATPolicyID != "" {
 				raw, _ := json.Marshal(productUpdateVATPolicyID)
 				req.VATPolicyID = raw
+				fieldCount++
+			}
+			invoiceNameSet := cmd.Flags().Changed("invoice-name")
+			if productUpdateClearInvoiceName && invoiceNameSet {
+				failValidation("--invoice-name and --clear-invoice-name are mutually exclusive")
+			}
+			if invoiceNameSet && strings.TrimSpace(productUpdateInvoiceName) == "" {
+				failValidation("--invoice-name is blank; to remove the invoice name use --clear-invoice-name")
+			}
+			if productUpdateClearInvoiceName {
+				req.InvoiceName = json.RawMessage("null")
+				fieldCount++
+			} else if invoiceNameSet {
+				raw, _ := json.Marshal(productUpdateInvoiceName)
+				req.InvoiceName = raw
 				fieldCount++
 			}
 			if len(productUpdateAliases) > 0 {
@@ -1041,6 +1098,12 @@ FLAGS
         legacy_code        string
         status             string   active | inactive. SKU lifecycle state (defaults to active).
         extra_data         object   arbitrary key-value metadata
+        invoice_name       string   the variant's own VAT invoice name, at
+                                    most 500. null (or blank) clears it, and
+                                    the variant uses its product's again.
+                                    Set it only when this SKU's name differs
+                                    from the product's invoice_name.
+                                    See capigo help invoice-name.
         tags               string[] CREATE only: the new variant's own tag
                                     names. On an UPDATE item it is refused
                                     (E9474) and nothing in the call is
@@ -1062,6 +1125,12 @@ FLAGS
 
         # Read the option order before writing option1 / option2
         capigo products get 8f2a1c07-... --tenant acme | jq '.data.options'
+
+        # Give one SKU its own invoice name; send null to undo it
+        echo '[ { "variant_id": "6f1c1a02-...",
+                   "invoice_name": "Áo thun nam cotton 100% cổ tròn size S" } ]' \
+          | capigo products variants --tenant acme --product-id 8f2a1c07-... \
+              --from-json -
 
         # One update, one create in the same call
         echo '[ { "variant_id": "6f1c1a02-...", "price": 250000 },
@@ -1196,6 +1265,7 @@ func init() {
 	productsCreateCmd.Flags().StringVar(&productCreateProductTypeID, "product-type-id", "", "product type UUID")
 	productsCreateCmd.Flags().StringVar(&productCreateUnitID, "unit-id", "", "unit UUID (required unless --from-json is used)")
 	productsCreateCmd.Flags().StringVar(&productCreateVATPolicyID, "vat-policy-id", "", "VAT policy UUID (see capigo vat-policies list)")
+	productsCreateCmd.Flags().StringVar(&productCreateInvoiceName, "invoice-name", "", "name printed on a VAT invoice, the default for every variant (max 500)")
 	productsCreateCmd.Flags().StringArrayVar(&productCreateAliases, "aliases", nil, "product aliases / alternative search names (repeatable: --aliases foo --aliases bar)")
 	productsCreateCmd.Flags().StringArrayVar(&productCreateTags, "tags", nil, "catalog tag name the product carries from creation (repeatable: --tags Hè --tags \"Sale 50\")")
 	productsCreateCmd.Flags().StringVar(&productCreateFromJSON, "from-json", "", "path to JSON file with full request body (use - for stdin)")
@@ -1212,6 +1282,8 @@ func init() {
 	productsUpdateCmd.Flags().StringVar(&productUpdateUnitID, "unit-id", "", "new unit UUID")
 	productsUpdateCmd.Flags().StringVar(&productUpdateVATPolicyID, "vat-policy-id", "", "new VAT policy UUID (see capigo vat-policies list)")
 	productsUpdateCmd.Flags().BoolVar(&productUpdateClearVATPolicy, "clear-vat-policy", false, "set vat_policy_id to null (the type's policy then applies)")
+	productsUpdateCmd.Flags().StringVar(&productUpdateInvoiceName, "invoice-name", "", "new VAT invoice name, the default for variants without their own (max 500)")
+	productsUpdateCmd.Flags().BoolVar(&productUpdateClearInvoiceName, "clear-invoice-name", false, "set invoice_name to null")
 	productsUpdateCmd.Flags().StringArrayVar(&productUpdateAliases, "aliases", nil, "product aliases (repeatable: --aliases foo --aliases bar)")
 	// Kept hidden so a caller still sending --tags learns where tags went.
 	productsUpdateCmd.Flags().StringArrayVar(&productUpdateTags, "tags", nil, "removed: use products tags add|remove")
